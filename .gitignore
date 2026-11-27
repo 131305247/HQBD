@@ -1,0 +1,17 @@
+# Runtime output
+jobs/
+runs/
+
+# Local environments and credentials
+.venv/
+.env
+hqbd.toml
+configs/*.local.yaml
+configs/*.local.yml
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Harbor caches
+.harbor/

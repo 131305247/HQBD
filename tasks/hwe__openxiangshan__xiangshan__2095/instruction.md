@@ -1,0 +1,5 @@
+Observed behavior: when the DCache way predictor (WPU) is enabled, it can learn the real cache way for a load access but still fail to reuse that learned way on the next access to the same cache line. In the verified reproduced case, after a lookup updates the predictor with a hit in way 3, the following request for the same address returns no predicted way instead of predicting way 3. Expected behavior: after the DCache WPU is updated with the real hit way for an address, the next request to that same address should return that learned one-hot way as the prediction. Affected function: the DCache WPU's learned-way prediction for repeated accesses to the same cache line. Trigger condition: DCache WPU is enabled, a lookup/update records the real hit way for an address, and a subsequent request accesses the same cache line.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

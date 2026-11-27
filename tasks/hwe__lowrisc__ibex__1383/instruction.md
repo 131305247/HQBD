@@ -1,0 +1,5 @@
+In `ibex_decoder`, a taken branch can remain in decode for a second cycle while the optional dedicated branch-target path (`BranchTargetALU`) is enabled; this is the state reached when data-independent timing keeps the branch in decode for an extra cycle. In that non-first decode cycle, the decoder incorrectly drives the main ALU B-operand selection as if the main ALU should use the branch-offset immediate, even though branch target generation is supposed to come from the dedicated branch-target path. This creates an illegal decode combination and causes simulation assertion failures. For any taken branch that remains in decode on a non-first cycle with `BranchTargetALU` enabled, the decoder must keep its operand-select outputs legal and must not route the branch-offset immediate onto the main ALU B operand.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

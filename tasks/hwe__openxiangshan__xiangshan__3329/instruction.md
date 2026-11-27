@@ -1,0 +1,5 @@
+During memory-mapped I/O (MMIO) instruction fetches in the Instruction Fetch Unit (IFU), the MMIO state machine can leave its instruction TLB (iTLB) request step before the current iTLB response is valid. If the iTLB returns the translation one or more cycles after the request handshake, the IFU can treat stale response bits from an earlier request as the current result and resend the MMIO fetch on the uncache path with the wrong physical address. The affected logic is the IFU MMIO fetch/resend state machine around the iTLB handshake. The expected behavior is that, after issuing an iTLB request for an MMIO fetch, the IFU waits for the corresponding iTLB response to become valid before consuming the translation result or issuing the resend, so a delayed iTLB response still produces the correct resend address.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

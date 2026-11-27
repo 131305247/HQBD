@@ -1,0 +1,5 @@
+Observed behavior: In XiangShan's memory load pipeline, the LoadUnit routes a first-issue load to non-cacheable (NC/uncache) memory with a misaligned address into the misalign buffer as soon as the loadAddrMisaligned condition is set. This suppresses the uncache path, so the load queue does not receive the request as an NC load and does not receive the updated address information for that access. Expected behavior: a misaligned first-issue NC load should still preserve uncache semantics. It should produce a load-queue entry marked as NC, carry valid updated-address information, and not be consumed solely by the misalign buffer. Affected function: LoadUnit routing between uncache handling and misaligned-load handling in the load pipeline. Trigger condition: a first-issue load targets NC/uncache space, misaligned-load handling is enabled, and the access address is misaligned.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

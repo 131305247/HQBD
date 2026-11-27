@@ -1,0 +1,5 @@
+In Rocket Chip's CSR and privilege-state logic, the legality check for return-from-trap instructions can misidentify a normal `mret` (machine-mode trap return) as `dret` (debug-mode return). The observed behavior is that after entering a trap handler, executing `mret` may raise an illegal-instruction exception instead of returning to the saved `mepc`. The expected behavior is that outside debug mode only an actual `dret` should be illegal; `mret` must remain legal and resume execution from `mepc`. The affected function is the CSR return-instruction validation that distinguishes debug returns from normal machine-mode trap returns. The bug is triggered when trap-handling code executes `mret` and the validity check reads stale CSR/address bits from the wrong pipeline stage, causing the instruction to be treated as `dret`.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

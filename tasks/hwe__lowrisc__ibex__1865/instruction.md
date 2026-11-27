@@ -1,0 +1,5 @@
+In lockstep mode, the main Ibex core and its delayed shadow core share the same gated core clock, but the lockstep logic compares the shadow core's delayed `core_busy_o` value against the main core's `core_busy_o`. If the main core's `core_busy_o` has a transient low glitch while the core is still busy, both cores can be clock-gated in the same cycle before the delayed shadow core reaches the corresponding busy state. That masks the `core_busy_o` mismatch, can spuriously put the core to sleep, and prevents the lockstep logic from reporting the error. A transient low glitch on `core_busy_o` while the core is still busy must not gate off the shared core clock in that cycle; the delayed shadow core must continue running long enough for the lockstep comparison to observe the mismatch and raise a major alert.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

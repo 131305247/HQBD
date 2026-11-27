@@ -1,0 +1,29 @@
+# Shared CVDP runtime for all 98 agentic tasks.
+#
+# The base image already contains iverilog, yosys, verilator, cocotb, pytest,
+# and the Python environment used by the CVDP harness. This layer adds the
+# tooling that Harbor's installed agents commonly need.
+FROM nvidia/cvdp-sim:v1.0.0
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    git \
+    nodejs \
+    npm \
+    && rm -rf /var/lib/apt/lists/*
+
+# Harbor's claude-code adapter installs the CLI at trial setup unless `claude`
+# is already on PATH. Its bootstrap host (downloads.claude.ai) is unreachable
+# from some networks while the npm registry is not, so bake the CLI in here.
+# Build with --build-arg INSTALL_CLAUDE_CODE=0 to leave the image agent-free.
+ARG INSTALL_CLAUDE_CODE=1
+ARG CLAUDE_CODE_VERSION=2.1.330
+RUN if [ "$INSTALL_CLAUDE_CODE" != "0" ]; then \
+        npm install -g --no-audit --no-fund \
+            "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"; \
+    fi
+
+WORKDIR /code

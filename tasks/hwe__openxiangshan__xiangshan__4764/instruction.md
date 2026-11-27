@@ -1,0 +1,5 @@
+In XiangShan's machine-mode trap-entry logic (`TrapEntryMEvent`/`trapEvent`), a `hardwareError` raised by a load or store bus error is not treated as a data-memory exception. `hardwareError` is the trap cause used for this kind of bus error. As a result, trap entry can fail to write the faulting memory virtual address into the trap value register (`xtval`/`mtval`), and a virtualized data access can lose its guest virtual-address context. The expected behavior is that when a load or store triggers `hardwareError`, trap entry still reports the exception as `hardwareError`, records the faulting data virtual address in `xtval`/`mtval`, and preserves guest virtual-address state for virtualized accesses. This bug is triggered specifically when `hardwareError` comes from the load/store memory path.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

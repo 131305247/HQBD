@@ -1,0 +1,5 @@
+Observed behavior: in the Nanhu load/store unit (LSU), after the data-cache ECC/error check was moved one cycle later for timing, a load could still be reported as written back in the original cycle. This means load completion can be signaled before the final result of the delayed error check is available. Expected behavior: any load on this repipelined data-cache path must write back to the reorder buffer (ROB) one cycle later, so completion is reported only after the delayed ECC/error stage, even when the load ultimately has no error. Affected function: the LSU/data-cache load writeback timing path to ROB writeback. Trigger condition: loads that use the data-cache path after ECC/error checking has been repipelined to occur one cycle after the data SRAM read.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

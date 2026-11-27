@@ -1,0 +1,5 @@
+When Ibex takes a debug request while the core is executing in RISC-V User mode (U-mode), it can jump to the debug ROM while still treating the current execution privilege as U-mode instead of RISC-V Machine mode (M-mode). This affects the debug-entry privilege handling in the core's control and CSR logic. The observed consequence is that code running from the debug ROM can raise illegal-instruction exceptions when it accesses debug control and status registers (CSRs), because those accesses are still being checked as if the core were in U-mode. The expected behavior is that once debug mode is entered, all execution in the debug ROM must run with the core's current privilege level set to M-mode, regardless of the privilege level from which debug was entered.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

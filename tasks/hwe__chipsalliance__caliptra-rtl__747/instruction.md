@@ -1,0 +1,5 @@
+In Caliptra's `ahb_slv_sif` block, which bridges the AMBA Advanced High-performance Bus (AHB) to an internal client request interface, the downstream request-valid signal `dv` remains asserted for one extra clock after an outstanding transfer receives an error response. The bug is triggered when an AHB transfer has already been accepted, the internal client holds the request for at least one cycle, and then the client reports an error during the first AHB error-response cycle while the AHB bus is still not ready. The observed incorrect behavior is that `dv` stays high on that error cycle instead of clearing. The expected behavior is that as soon as the outstanding request completes with an error, `dv` must deassert in that same cycle and remain low until a new valid AHB transfer is accepted.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

@@ -1,0 +1,5 @@
+In the Caliptra SHA-512 accelerator, the generate Platform Configuration Register (PCR) hash flow can leave the message-block lock state stuck after the operation finishes. If software runs a generate-PCR-hash command, waits for completion, issues a zeroize, and then starts a normal SHA-512 hash, the SHA-512 block registers can still behave as locked and fail to accept the newly written message block. The following standard SHA-512 command can therefore return an incorrect digest. Zeroize is expected to fully clear any lock state created by the generate-PCR-hash flow so that the next standard SHA-512 command behaves like a fresh operation: newly written block data must be accepted and the digest must match that data. The affected subsystem is the SHA-512 block, specifically the interaction between the generate-PCR-hash path and zeroize recovery.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

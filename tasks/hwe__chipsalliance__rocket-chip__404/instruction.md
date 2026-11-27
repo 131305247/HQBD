@@ -1,0 +1,5 @@
+The Rocket core's instruction cache (ICache) can come out of reset asserting a valid fetch response even though no instruction fetch request has been issued. With certain randomized initial register values, the ICache response path may already look valid at reset release, which is usually hidden in default bring-up because an early debug interrupt arrives before normal execution starts. In bring-up flows without that interrupt, such as loading code over a tethered interface and then releasing reset, software can observe an ICache response before any real fetch request. The affected logic is the Rocket ICache request/response handling during reset and the first cycles after reset. Expected behavior: after reset, the ICache must keep its response invalid until an actual fetch request has entered the cache.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

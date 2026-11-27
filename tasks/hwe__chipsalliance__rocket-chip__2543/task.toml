@@ -1,0 +1,26 @@
+schema_version = "1.4"
+
+[task]
+name = "hqbd/hwe__chipsalliance__rocket-chip__2543"
+
+[metadata]
+hqbd_id = "hqbd_hwe_rocket_chip_2543"
+source = "HWE-bench"
+instance_id = "chipsalliance/rocket-chip:pr-2543"
+base_sha = "c9d851f2ffd9bfee52d3354b6b2e65ba225facb9"
+
+[environment]
+docker_image = "ghcr.io/pku-liang/chipsalliance_m_rocket-chip:pr-2543"
+workdir = "/home/rocket-chip"
+network_mode = "public"
+cpus = 4
+memory_mb = 16384
+build_timeout_sec = 600
+
+[agent]
+timeout_sec = 21600
+network_mode = "public"
+
+[verifier]
+timeout_sec = 3600
+network_mode = "public"

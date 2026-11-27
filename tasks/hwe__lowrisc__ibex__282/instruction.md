@@ -1,0 +1,5 @@
+In the instruction-side fetch path, the instruction request output (`instr_req_o`) has a combinational dependency on the instruction return-valid input (`instr_rvalid_i`). When the prefetch buffer already has a granted fetch outstanding and is deciding whether it can issue the next instruction fetch request, a change on `instr_rvalid_i` can immediately change `instr_req_o`, creating a slave-to-master-to-slave timing path on the instruction interface in systems that do not pipeline these signals. The affected functionality is the instruction prefetch buffer / fetch interface. The correct behavior is that `instr_req_o` must not change combinationally in response to `instr_rvalid_i` within the same cycle; receipt of an instruction return-valid may only affect request generation in a later cycle.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

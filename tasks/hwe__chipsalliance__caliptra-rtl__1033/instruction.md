@@ -1,0 +1,5 @@
+In Caliptra's Elliptic Curve Cryptography (ECC) engine, software can still rewrite the KeyVault private-key read-control register after an ECC signing operation has started. KeyVault is Caliptra's internal key storage interface used by crypto blocks to fetch protected key material. When ECC signing is configured to use a private key from a KeyVault entry, the selected entry must remain fixed for the entire signing operation. If software writes a different value to the ECC KeyVault private-key control register while the ECC engine is busy, that write should be ignored and the signature should still be generated from the key that was selected before the operation began. Instead, the active KeyVault private-key selection can change mid-operation, which changes the ECC signing result.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

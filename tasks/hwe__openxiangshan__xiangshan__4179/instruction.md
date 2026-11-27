@@ -1,0 +1,5 @@
+XiangShan's `InterruptFilter`, which chooses the highest-priority pending interrupt, does not correctly distinguish a machine external interrupt (MEI) coming from the platform interrupt source (`PLIC`/platform signal) from one coming from the IMSIC path. In the failing case, both MEI and machine software interrupt (MSI) are pending and enabled, and the programmed `miprios` value for MEI is numerically larger than MSI's. The filter still compares that platform-sourced MEI using the programmed `miprios` entry, so it can report MSI as the top machine interrupt. Expected behavior: when the pending MEI is from the platform source, `InterruptFilter` must treat it as architectural priority 0 during arbitration and therefore select MEI ahead of MSI and other machine-level interrupts even if the programmed `miprios` value would otherwise make MEI lose.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

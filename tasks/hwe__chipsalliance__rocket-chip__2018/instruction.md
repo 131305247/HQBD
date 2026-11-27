@@ -1,0 +1,5 @@
+In `TLToAHB`, which translates TileLink requests into AHB transactions, the AHB user field (`hauser`) can become unsynchronized from the rest of the outgoing transaction. When a TileLink A-channel request includes user bits and the AHB side delays acceptance of that request across multiple cycles, such as by inserting wait states, `hauser` can correspond to a different request than the output address (`haddr`) and the other transaction fields. The expected behavior is that every translated AHB transaction keeps its user bits aligned with the same address and control/data fields for the entire transfer, including while the transfer is being held. The affected function is request forwarding in `TLToAHB`, and the trigger condition is sending TileLink requests with A-channel user bits through this bridge while the AHB interface applies backpressure or otherwise stretches a transfer across cycles.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

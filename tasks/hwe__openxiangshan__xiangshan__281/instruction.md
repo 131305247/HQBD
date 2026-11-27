@@ -1,0 +1,5 @@
+Observed behavior: the rename-stage FreeList, which hands out physical registers to up to RenameWidth instructions per cycle, can keep its canAlloc outputs asserted after repeated allocations reduce the pool to fewer than RenameWidth free registers. That leaves rename seeing the freelist as available even though only a partial bundle can be served. Expected behavior: once the number of free physical registers falls into the range 1 to RenameWidth - 1, every canAlloc output for that cycle must be false; the FreeList should report allocation availability again only after enough free registers exist for a full rename-width allocation. Affected function: FreeList allocation-availability reporting in backend rename. Trigger condition: repeated allocation requests without deallocation or redirect until the freelist is nearly exhausted and a nonzero but sub-RenameWidth number of free registers remains.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

@@ -1,0 +1,5 @@
+In Caliptra's `soc_ifc` mailbox block, the direct mailbox SRAM read path can incorrectly turn a read into a write when the targeted mailbox word has a correctable single-bit Error Correction Code (ECC) error. The mailbox is an SRAM-backed message buffer, so this means a requester that has already acquired the mailbox lock can perform a direct read and unexpectedly modify mailbox storage during what should be a non-destructive access. The correct behavior is that a direct read encountering a correctable ECC error remains read-only: it may return the read data for that transaction, but it must not write the corrected word back into mailbox SRAM or otherwise change the stored mailbox contents. This bug is triggered during the locked direct-access flow when the mailbox owner reads a word that contains a correctable ECC fault.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

@@ -1,0 +1,7 @@
+services:
+  test_poly_decimator:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir
+    env_file: ./src/test_poly_decimator/.env
+    command: >-
+      pytest --log-cli-level=INFO -o cache_dir=/code/rundir/.cache /src/test_poly_decimator/test_runner.py -v -s

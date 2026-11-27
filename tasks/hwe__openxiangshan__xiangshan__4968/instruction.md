@@ -1,0 +1,5 @@
+Observed behavior: In XiangShan's frontend branch prediction unit (BPU), SRAM-backed predictors can start handling prediction reads in the first cycles after reset before their internal SRAM reset has finished. In the verified failure mode, the TAGE predictor emits prediction metadata too early, which can surface uninitialized/X values in simulation. Expected behavior: SRAM-backed frontend predictors must stay idle until their reset sequence is complete. In particular, TAGE must not accept prediction reads or produce prediction metadata before its tables are ready. Affected function: reset and startup sequencing for SRAM-backed predictors in the frontend BPU, especially the TAGE prediction path. Trigger condition: immediately after reset, when the frontend issues prediction requests before the predictor SRAMs report ready.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

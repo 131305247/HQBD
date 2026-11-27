@@ -1,0 +1,5 @@
+Observed behavior: in the DCache MainPipe LR/SC handling, the logic that blocks a new load-reserved (LR) can be released before the reservation created by the previous LR has actually expired. As a result, the pipeline stops blocking a following LR even though the earlier reservation is still valid. Expected behavior: after an LR creates a reservation, every following LR must remain blocked until that reservation is invalidated or its full validity window expires. Affected function: DCache MainPipe logic that tracks LR/SC reservation validity and decides when a following LR should be blocked. Trigger condition: one LR succeeds, no invalidation occurs, and another LR arrives near the end of the first reservation's lifetime, while that reservation is still valid.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

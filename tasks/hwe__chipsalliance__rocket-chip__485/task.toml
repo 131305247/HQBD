@@ -1,0 +1,26 @@
+schema_version = "1.4"
+
+[task]
+name = "hqbd/hwe__chipsalliance__rocket-chip__485"
+
+[metadata]
+hqbd_id = "hqbd_hwe_rocket_chip_485"
+source = "HWE-bench"
+instance_id = "chipsalliance/rocket-chip:pr-485"
+base_sha = "1bd8a2e239021a0d30573f26e68818b3b69f75e7"
+
+[environment]
+docker_image = "ghcr.io/pku-liang/chipsalliance_m_rocket-chip:pr-485"
+workdir = "/home/rocket-chip"
+network_mode = "public"
+cpus = 4
+memory_mb = 16384
+build_timeout_sec = 600
+
+[agent]
+timeout_sec = 21600
+network_mode = "public"
+
+[verifier]
+timeout_sec = 3600
+network_mode = "public"

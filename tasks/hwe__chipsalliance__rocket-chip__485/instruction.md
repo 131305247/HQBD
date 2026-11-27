@@ -1,0 +1,5 @@
+Observed behavior: Rocket Chip's existing AHB/Hasti support does not expose the standard AHB slave transfer-complete signal (`hreadyout`) through an interface that can be used by its diplomacy-based interconnect generator. As a result, a configuration that tries to bridge TileLink traffic from a TileLink master or crossbar to an AHB memory fails during elaboration. Expected behavior: Rocket Chip should provide an AHB interface and bridge path that model the standard AHB slave completion handshake, so a design that connects TileLink to an AHB memory or other AHB slave elaborates successfully. Affected function: the AHB/Hasti slave interface and the TileLink-to-AHB connection path. Trigger condition: elaborating a configuration where TileLink is connected to an AHB slave, such as an AHB RAM.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

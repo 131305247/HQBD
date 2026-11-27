@@ -1,0 +1,26 @@
+schema_version = "1.4"
+
+[task]
+name = "hqbd/hwe__lowrisc__ibex__167"
+
+[metadata]
+hqbd_id = "hqbd_hwe_ibex_167"
+source = "HWE-bench"
+instance_id = "lowRISC/ibex:pr-167"
+base_sha = "59254498489d441f64c24e6b344fce73d0d8bbce"
+
+[environment]
+docker_image = "ghcr.io/pku-liang/lowrisc_m_ibex:pr-167"
+workdir = "/home/ibex"
+network_mode = "public"
+cpus = 4
+memory_mb = 16384
+build_timeout_sec = 600
+
+[agent]
+timeout_sec = 21600
+network_mode = "public"
+
+[verifier]
+timeout_sec = 3600
+network_mode = "public"

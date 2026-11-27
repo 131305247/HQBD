@@ -1,0 +1,5 @@
+When Ibex handles an external debug halt request (`debug_req_i`), it should enter debug mode by jumping to the configured debug halt address (`DmHaltAddr`) and saving the interrupted program counter in the debug PC CSR (`dpc`). In the controller's debug-entry path, if `debug_req_i` is asserted for only one cycle and then deasserted while debug entry is still in progress, the core can still enter debug mode and fetch from `DmHaltAddr`, but `dpc` can remain at 0 instead of capturing the interrupted PC. The bug affects transient `debug_req_i` deassertion during debug entry. The expected behavior is that this request is handled consistently: either the core completes debug entry with `dpc` set to the interrupted PC, or the transient request is ignored and the core stays out of debug mode.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

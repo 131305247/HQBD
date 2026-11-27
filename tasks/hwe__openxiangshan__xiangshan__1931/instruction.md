@@ -1,0 +1,5 @@
+The frontend FTQ (fetch target queue) tracks fetched instruction blocks and emits branch predictor (BPU) updates when a taken branch or jump entry commits. After redirect recovery, an older FTQ entry can end up with no surviving instructions, yet it still blocks the FTQ commit pointer. In that state, a younger FTQ entry behind it can write back and commit a taken branch or jump, but the expected branch predictor update is never emitted. The affected logic is the FTQ commit-state and commit-pointer handling during redirect recovery. The bug is triggered when a redirect empties an older FTQ entry and a later FTQ entry then commits a taken control-flow instruction. Expected behavior: an FTQ entry that becomes empty after redirect recovery must not block commit progress, so the following valid taken entry can commit normally and generate its branch predictor update.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

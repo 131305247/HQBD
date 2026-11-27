@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+cd /home/rocket-chip
+git apply --whitespace=nowarn <<'PATCH_EOF'
+diff --git a/src/main/scala/tile/Core.scala b/src/main/scala/tile/Core.scala
+index 114443ea3ea..ef607c64613 100644
+--- a/src/main/scala/tile/Core.scala
++++ b/src/main/scala/tile/Core.scala
+@@ -131,8 +131,8 @@ class CoreInterrupts(implicit p: Parameters) extends TileInterrupts()(p) {
+ trait HasCoreIO extends HasTileParameters {
+   implicit val p: Parameters
+   val io = new CoreBundle()(p) {
+-    val hartid = UInt(hartIdLen).asInput
+-    val reset_vector = UInt(resetVectorLen).asInput
++    val hartid = UInt(hartIdLen.W).asInput
++    val reset_vector = UInt(resetVectorLen.W).asInput
+     val interrupts = new CoreInterrupts().asInput
+     val imem  = new FrontendIO
+     val dmem = new HellaCacheIO
+
+PATCH_EOF

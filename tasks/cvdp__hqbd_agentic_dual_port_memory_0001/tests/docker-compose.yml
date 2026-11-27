@@ -1,0 +1,7 @@
+services:
+  04-new-tb:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir
+    env_file: ./src/.env
+    command: >-
+      pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v

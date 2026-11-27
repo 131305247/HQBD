@@ -1,0 +1,52 @@
+{
+  "counts": {
+    "cvdp": 98,
+    "harness_variants": {
+      "commercial_service": 6,
+      "compose_build": 16,
+      "multi_runner": 1,
+      "nested_runner": 1,
+      "standard": 74
+    },
+    "hwe": 172,
+    "total": 270
+  },
+  "dataset": "hqbd_agent_oss_v0.2.0",
+  "filters": {
+    "cvdp": {
+      "requires_eda_license": false,
+      "runnability_status": "cvdp_harness",
+      "strict_oss": false,
+      "task_subtype": "agentic"
+    },
+    "hwe": {
+      "requires_vcs": false,
+      "runnability_status": "docker_image_published"
+    }
+  },
+  "outputs": [
+    {
+      "bytes": 34966,
+      "path": "ID_MAPPING.csv",
+      "sha256": "02f8fc52041fa101be26b8d6b65959c2d8bc1be181760ad7d8f57e95ee8bccb4"
+    },
+    {
+      "bytes": 3781340,
+      "path": "cvdp_agentic_oss.jsonl",
+      "sha256": "08cc80f8f851e5c583dc7f5c3209efb7cf94c90c320e0fa8db603a7fdb2f57c2"
+    },
+    {
+      "bytes": 378437,
+      "path": "hqbd_agent_oss_v0.2.0_unified_index.jsonl",
+      "sha256": "19f837e4d3180dc5f7ab0ccd617be30789514ba41aa2160298228be2944c101a"
+    },
+    {
+      "bytes": 5942913,
+      "path": "hwe_published.jsonl",
+      "sha256": "e003ea1961ede3c84706db5e9fbc5c73cf376122aa5073f7a150565607c3b4fa"
+    }
+  ],
+  "release_version": "0.2.0",
+  "source_index_sha256": "6871a8c434148fd309b137dc7e3b690ec658f0c083d5a35c9bbb2b19465d4fac",
+  "source_release": "hqbd_v0.1.0"
+}

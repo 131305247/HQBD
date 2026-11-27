@@ -1,0 +1,5 @@
+Observed behavior: XiangShan's `XSTile` can instantiate a private `CoupledL2` cache. When a build enables `FPGAPlatform` and also includes that private L2, the private L2 still enables its L2 debug/performance instrumentation, and RTL elaboration emits instrumentation-related multiple-sink warnings instead of proceeding cleanly. Expected behavior: when `FPGAPlatform` is enabled, the private `CoupledL2` should inherit that FPGA setting and keep its L2 debug/performance instrumentation disabled, so elaboration completes without those warnings. Affected function: the `XSTile` path that constructs and configures the private `CoupledL2` instance. Trigger condition: any `FPGAPlatform` configuration that instantiates the private L2 cache, including minimal single-core configurations.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

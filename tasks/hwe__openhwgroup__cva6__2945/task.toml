@@ -1,0 +1,26 @@
+schema_version = "1.4"
+
+[task]
+name = "hqbd/hwe__openhwgroup__cva6__2945"
+
+[metadata]
+hqbd_id = "hqbd_hwe_cva6_2945"
+source = "HWE-bench"
+instance_id = "openhwgroup/cva6:pr-2945"
+base_sha = "733743da0f9d945e9f6122b50e1050e0f6613d89"
+
+[environment]
+docker_image = "ghcr.io/pku-liang/openhwgroup_m_cva6:pr-2945"
+workdir = "/home/cva6"
+network_mode = "public"
+cpus = 4
+memory_mb = 16384
+build_timeout_sec = 600
+
+[agent]
+timeout_sec = 21600
+network_mode = "public"
+
+[verifier]
+timeout_sec = 3600
+network_mode = "public"

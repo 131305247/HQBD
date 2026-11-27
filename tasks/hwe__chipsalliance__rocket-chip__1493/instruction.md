@@ -1,0 +1,5 @@
+Observed behavior: when a Rocket Chip configuration places the periphery bus (pbus) in its own clock domain, a system-bus (sbus) access to the BootROM can stall indefinitely if the pbus clock is not advancing. In the verified case, the system is still running on sbus, but BootROM reads do not complete once pbus is asynchronously crossed and its clock is held low. Expected behavior: separating periphery I/O onto a differently clocked pbus must not make the BootROM unreachable from sbus; an sbus access to the BootROM should still complete even when the pbus clock is stopped. Affected function: subsystem bus attachment for the BootROM and the control-peripheral path when pbus uses a separate clock domain. Trigger condition: configure pbus with an asynchronous or otherwise independent clock crossing, then access the BootROM from sbus while the pbus clock is halted or not advancing.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

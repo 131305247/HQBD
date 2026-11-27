@@ -1,0 +1,5 @@
+Observed behavior: In XiangShan's AIA CSR handling, `hstatus.VGEIN` selects the guest external interrupt file used by `vstopei`. If software writes `hstatus.VGEIN` to a value that does not correspond to an implemented guest external interrupt file, `NewCSR` can still treat a later `vstopei` access as a normal CSR access; in the verified case, an M-mode read of `vstopei` completes instead of raising an exception. Expected behavior: once `hstatus.VGEIN` names an unimplemented guest external interrupt file, an M-mode access to CSR `vstopei` must raise an illegal instruction exception rather than returning CSR data. Affected function: the AIA CSR permission and exception checks in `NewCSR` for `vstopei`. Trigger condition: software writes an out-of-range value to `hstatus.VGEIN` and then accesses `vstopei`.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.
