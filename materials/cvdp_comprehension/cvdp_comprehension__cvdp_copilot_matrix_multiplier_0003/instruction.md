@@ -1,0 +1,1 @@
+In the provided RTL code for the matrix_multiplier module, explain the three major stages of contribution of matrix_c_stage when computing the output matrix, matrix_c. Provide the answer in 3 sentences.

@@ -1,0 +1,7 @@
+services:
+  default:
+    image: ghcr.io/pku-liang/openhwgroup_m_cva6:pr-2248
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: none
+    working_dir: /home/cva6

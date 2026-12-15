@@ -1,0 +1,26 @@
+schema_version = "1.4"
+
+[task]
+name = "hqbd/hwe__openxiangshan__xiangshan__1602"
+
+[metadata]
+hqbd_id = "hqbd_hwe_xiangshan_1602"
+source = "HWE-bench"
+instance_id = "OpenXiangShan/XiangShan:pr-1602"
+base_sha = "11dc124d7787413737447dc25095ab79866b4b2b"
+
+[environment]
+docker_image = "ghcr.io/pku-liang/openxiangshan_m_xiangshan:pr-1602"
+workdir = "/home/xiangshan"
+network_mode = "public"
+cpus = 4
+memory_mb = 16384
+build_timeout_sec = 600
+
+[agent]
+timeout_sec = 21600
+network_mode = "public"
+
+[verifier]
+timeout_sec = 3600
+network_mode = "public"

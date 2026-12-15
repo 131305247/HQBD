@@ -1,0 +1,1 @@
+The testbench computes the expected parity by XOR-ing all bits of data_in using parity = `^data_in`;, effectively calculating the parity bit. It then compares the module's output `data_out`, which includes the parity bit, with {parity, expected_data_out}, verifying if the module under test correctly calculated and appended the parity to the processed data.

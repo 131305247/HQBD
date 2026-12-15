@@ -1,0 +1,1 @@
+Explain in 3 sentences, What would be the result of expected_data_out if `DATA_WIDTH` is not divisible by 8?

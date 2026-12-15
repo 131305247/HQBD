@@ -1,0 +1,6 @@
+3. Compare the DUT outputs to the expected values:
+   - Log any mismatches with the following details:
+     - Index of the mismatch.
+     - DUT output value.
+     - Expected output value.
+   - Count the total tests, passed tests, and failed tests.

@@ -1,0 +1,1 @@
+The testbench applies multiple simultaneous requests to the arbiter and checks whether the grant output corresponds to the highest-priority request (the one with the lowest bit index). Comparing the observed grant signal with the expected `grant` based on priority verifies that the arbiter correctly prioritizes and grants access to the highest-priority request.

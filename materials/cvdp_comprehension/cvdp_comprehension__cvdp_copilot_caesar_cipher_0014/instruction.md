@@ -1,0 +1,1 @@
+Explain in two sentences, Why does the `display_result` task processes phrases and keys in reverse order?

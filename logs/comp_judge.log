@@ -1,0 +1,25 @@
+hqbd_cvdp_comprehension: 1 samples (CVDP v1.1.0 non-agentic code comprehension)
+---------------------------------------------------------                       
+hqbd_cvdp_comprehension (1 sample): anthropic/deepseek-v4.1-flash               
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_cvdp_comprehension           
+---------------------------------------------------------                       
+                                                                                
+Steps:   1/1 100% | Samples:   1/  1 | mean:  n/a | anthropic:  0/ 1 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_cvdp_comprehension (1 sample): anthropic/deepseek-v4.1-flash               
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_cvdp_comprehension           
+                                                                                
+total time:                    0:00:10                                          
+anthropic/deepseek-v4.1-flash  1,580 tokens [I: 917, CW: 0, CR: 0, O: 663, R:   
+                             458]                                               
+rubric_scorer                                                                   
+mean           1.000                                                            
+stderr         0.000                                                            
+Log:                                                                            
+logs/2026-12-13T17-40-12+08-00_hqbd-cvdp-comprehension_LC2oRB5Sfj2MLkbPJBdojH.e…
+---------------------------------------------------------                       
+                                                                                
+hqbd_cvdp_comprehension: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.2/logs/2026-12-13T17-40-12+08-00_hqbd-cvdp-comprehension_LC2oRB5Sfj2MLkbPJBdojH.eval

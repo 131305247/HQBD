@@ -1,0 +1,1 @@
+Identify the 6 blocks of code in the `tb_cache_mshr` stimulus generator that guarantee that the finalize requests with random index is one of the allocated indices, **the stimulus should not deallocate an index that wasn't previously allocated**. Identify exact lines of code within the testbench that are only relevant to handle that functionality. 

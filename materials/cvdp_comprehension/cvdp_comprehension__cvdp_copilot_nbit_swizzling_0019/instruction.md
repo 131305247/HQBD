@@ -1,0 +1,1 @@
+Explain in two sentences, how the `nbit_swizzling_tb` TB module validates whether the parity calculated for `data_in` is correct?

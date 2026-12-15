@@ -1,0 +1,11 @@
+services:
+  default:
+    image: hqbd/cvdp-agent:v1
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: none
+    working_dir: /code
+    x-local: true
+    volumes:
+      - ../../workspaces/heavy_base/cvdp_heavy__cvdp_agentic_heavy_friscv_0003:/opt/hqbd/base:ro
+      - ../../workspaces/heavy/cvdp_heavy__cvdp_agentic_heavy_friscv_0003:/code

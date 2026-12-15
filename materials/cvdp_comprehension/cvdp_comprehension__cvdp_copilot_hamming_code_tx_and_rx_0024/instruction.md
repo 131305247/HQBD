@@ -1,0 +1,1 @@
+In the testbench `tb_hamming_rx`, why is the range for `$urandom_range` in the `send_data` task limited to 1 through `ENCODED_DATA-1` for bit flipping? Explain in 2 sentences considering the bit placements in transmitted data generated using `golden_hamming_tx` function.

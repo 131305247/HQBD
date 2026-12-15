@@ -1,0 +1,5 @@
+In XiangShan, `KunminghuV2MinimalConfig` is intended to be a valid top-level configuration for Verilog generation. Observed behavior: running the standard `make verilog CONFIG=KunminghuV2MinimalConfig` flow fails during hardware elaboration because the OpenLLC parameter calculation hits `Invalid bit range [hi=-4, lo=0]`, so Verilog generation does not complete. Expected behavior: `KunminghuV2MinimalConfig` should elaborate successfully, and `make verilog CONFIG=KunminghuV2MinimalConfig` should finish without this OpenLLC address-range error. Affected function: the top-level `MinimalConfig`/`KunminghuV2MinimalConfig` configuration, specifically the OpenLLC cache parameterization used during elaboration. Trigger condition: invoking Verilog generation for `KunminghuV2MinimalConfig` with the default core count.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

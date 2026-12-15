@@ -1,0 +1,20 @@
+services:
+
+  xrun:
+    build: .
+    volumes:
+      - ./src/:/src/:ro # Infrastructure location
+      - ../../external/:/code/external/:ro      
+      - ../../rundir:/code/rundir:rw
+    env_file : ./src/.env
+    working_dir: /code/rundir
+    environment:
+      - PYTHONPATH=/code/harness/lib
+    command: pytest /src/process.py -v -s
+    networks:
+      - licnetwork
+
+networks:
+  licnetwork:
+      name: licnetwork
+      external: true

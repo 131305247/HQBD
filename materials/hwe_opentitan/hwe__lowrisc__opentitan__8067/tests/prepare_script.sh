@@ -1,0 +1,42 @@
+#!/bin/bash
+set -e
+
+cd /home/opentitan
+git reset --hard
+git clean -fdx
+git checkout 3eb1dbe6e7c2ab33b342af39893baf48ed8d5ac4
+git submodule update --init --recursive
+
+export DEBIAN_FRONTEND=noninteractive
+if [[ -f apt-requirements.txt ]]; then
+  cp apt-requirements.txt /tmp/opentitan-apt-requirements.txt
+  sed -i -e '/^$/d' -e '/^#/d' -e 's/#.*//' /tmp/opentitan-apt-requirements.txt
+  if [[ -s /tmp/opentitan-apt-requirements.txt ]]; then
+    apt-get update
+    xargs -r apt-get install -y --no-install-recommends < /tmp/opentitan-apt-requirements.txt
+    rm -rf /var/lib/apt/lists/*
+  fi
+  rm -f /tmp/opentitan-apt-requirements.txt
+fi
+
+python -m pip install -U pip "setuptools<66.0.0"
+cp python-requirements.txt /tmp/opentitan-python-requirements.txt
+python - <<'PY'
+from pathlib import Path
+import re
+
+path = Path("/tmp/opentitan-python-requirements.txt")
+lines = []
+for line in path.read_text(encoding="utf-8").splitlines():
+    stripped = line.strip()
+    if stripped in {
+        "types-dataclasses",
+        "types-pkg_resources",
+    }:
+        continue
+    line = re.sub(r'(#egg=[A-Za-z0-9_.-]+)\s+[<>=!~].*', r'\1', line)
+    lines.append(line)
+path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+PY
+python -m pip install -r /tmp/opentitan-python-requirements.txt --no-warn-script-location
+rm -f /tmp/opentitan-python-requirements.txt

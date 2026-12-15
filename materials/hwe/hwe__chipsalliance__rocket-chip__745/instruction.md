@@ -1,0 +1,5 @@
+In Rocket Chip, a RoCC is a custom coprocessor attached to a Rocket tile. The example multi-RoCC configuration `WithRoccExample`/`RoccExampleConfig` is supposed to elaborate a tile containing the three sample legacy RoCC accelerators `AccumulatorExample`, `TranslatorExample`, and `CharacterCountExample`. On the base commit, elaborating that configuration does not produce generated hardware containing those three accelerator instances, so the example multi-RoCC setup is broken. The affected behavior is the RoCC configuration/elaboration path that turns a tile's configured legacy RoCC list into instantiated accelerators, and the bug is triggered when a single tile is configured with multiple legacy RoCCs through `WithRoccExample`/`RoccExampleConfig`. Expected behavior is that elaborating `RoccExampleConfig` succeeds and the generated hardware contains all three requested sample RoCC instances on the tile.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

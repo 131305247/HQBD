@@ -1,0 +1,1 @@
+Explain in 1 sentence, what happens if the testbench attempts to access an unimplemented register address?

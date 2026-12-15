@@ -1,0 +1,1 @@
+In the provided RTL code for the `matrix_multiplier` module, what is the purpose of `valid_out_reg` in propagating the `valid_in` signal? Provide the answer in a single sentence.

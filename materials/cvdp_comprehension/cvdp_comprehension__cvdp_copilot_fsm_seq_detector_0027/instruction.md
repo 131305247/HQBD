@@ -1,0 +1,1 @@
+In the given `tb_fsm_seq_detector` testbench, determine how many times the `01001110` sequence appears as distinct patterns in the pattern framed to send to DUT and how many times it triggers the `ref_seq_detected` signal, including overlapping occurrences. Provide your response in three sentences.

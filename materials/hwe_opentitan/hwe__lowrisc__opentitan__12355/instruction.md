@@ -1,0 +1,15 @@
+## Description
+The bug is in the OpenTitan SPI (Serial Peripheral Interface) Device IP, specifically the `spi_p2s` transmit logic used by the read-command data path after dummy clocks. The dummy-clock phase is currently not treated independently from the selected SPI I/O width, even though Single I/O, Dual I/O, and Quad I/O read commands can use different numbers of data lines while still defining dummy time in SPI clock cycles.
+
+## Expected Behavior
+Dummy clocks must be consumed as command-defined idle SPI clock cycles, not counted as payload-transfer progress. During the dummy phase of a read command, the SPI Device must not treat the transfer as having advanced by part of a byte, must not indicate that a payload byte has been sent, and must not drive payload output enables. When the data phase starts, transmission must resume in the configured I/O mode. For example, if a Fast Read Dual command is configured with 4 dummy clocks before data, the SPI Device should consume exactly those 4 clocks as dummy time, then start the payload phase in Dual I/O, and only indicate that a byte has been sent after two valid Dual-I/O beats.
+
+## Actual Behavior
+In the current design, entering the dummy state can make byte-progress tracking behave as if Single I/O rules still applied. As a result, dummy clocks can be counted toward byte completion, causing the byte-sent indication to assert too early and the payload phase to start on the wrong boundary.
+
+## Trigger Condition
+This occurs for SPI Device read commands that use Dual I/O or Quad I/O and include a dummy phase whose length is not an 8-clock Single-I/O byte. A concrete failing case is a Fast Read Dual transaction configured with 4 dummy clocks before the payload data phase.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

@@ -1,0 +1,18 @@
+## Description
+OpenTitan uses multi-bit boolean (MuBi) encodings for safety-critical enable and disable controls. In the primitive `prim_mubi4_sync` synchronizer, an asynchronous MuBi4 control signal can briefly pass through an invalid MuBi4 encoding while changing from `MuBi4False` to `MuBi4True`. The current behavior can release that transition to downstream logic too early.
+
+## Expected Behavior
+When the synchronizer is used for an asynchronous clock-domain crossing in a configuration that requires stability checking, the output must remain at the configured safe/reset value until the new MuBi4 value is stable. For the case where the safe/reset value is `MuBi4False`, a transition such as `MuBi4False -> invalid MuBi4 code -> MuBi4True` must keep the output at `MuBi4False` while the invalid code is being sampled and during the first synchronized cycle of `MuBi4True`. The output should change to `MuBi4True` only after the new valid MuBi4 value has stabilized.
+
+## Actual Behavior
+The synchronizer can expose the new value too early: after an invalid intermediate MuBi4 sample, the first synchronized observation of `MuBi4True` can reach the output immediately instead of being held at `MuBi4False`. This allows downstream logic to observe a MuBi4 control signal before it has stabilized.
+
+## Affected Function
+This affects the primitive MuBi4 clock-domain crossing logic in `prim_mubi4_sync`, which is used to synchronize safety-critical MuBi4 control signals.
+
+## Trigger Condition
+The bug is triggered when `prim_mubi4_sync` is used on an asynchronous MuBi4 control signal and the signal changes from `MuBi4False` to `MuBi4True` through an invalid intermediate MuBi4 encoding.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

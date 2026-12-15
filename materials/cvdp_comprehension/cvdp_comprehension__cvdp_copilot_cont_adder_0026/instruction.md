@@ -1,0 +1,1 @@
+Explain in four sentences, how the RTL `continuous_adder` handles accumulation in `ACCUM_MODE=1` and the role of `window_size` in resetting the `sum_accum` and `sample_count` registers.

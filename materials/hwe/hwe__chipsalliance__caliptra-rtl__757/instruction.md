@@ -1,0 +1,5 @@
+In Caliptra's AXI subordinate arbiter (`axi_sub_arb`), overlapping read and write traffic can be arbitrated incorrectly when a read request has already been selected but is still blocked by downstream backpressure. If a write request becomes valid in the same cycle that the downstream hold is released, the arbiter can switch to the write too early and the pending read can be lost. This affects the AXI block that merges read and write requests onto a shared downstream request interface. The expected behavior is testable: once a read or write beat has won arbitration, that winner must remain selected until the downstream interface actually accepts that beat; only after the accepted transfer completes may the arbiter apply its normal write-over-read priority to choose the next request. Under this trigger condition, the stalled read must complete first, and the write may be issued only afterward.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

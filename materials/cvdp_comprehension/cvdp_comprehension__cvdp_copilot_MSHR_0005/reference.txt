@@ -1,0 +1,22 @@
+```verilog
+    bit [MSHR_ADDR_WIDTH-1:0] allocated_ids[$];
+```
+```verilog 
+            allocated_ids.delete(); // Delete all entries
+```
+```verilog
+            allocated_ids.push_back(allocate_id);
+```
+
+```verilog
+                finalize_id = allocated_ids[queue_idx];
+```
+
+```verilog
+                allocated_ids.delete(queue_idx);
+```
+
+```verilog
+                random_index = $urandom_range(0, allocated_ids.size() - 1);
+                finalize_request(hit_random.hit, random_index);
+```

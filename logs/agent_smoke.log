@@ -1,0 +1,8 @@
+hqbd_cvdp_agentic: 1 samples (CVDP v1.1.0 agentic code generation (OSS simulator))
+
+---------------------------------------------------------                       
+hqbd_cvdp_agentic (1 sample): anthropic/deepseek-v4.1-flash                     
+max_connections: 8, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_cvdp_agentic                 
+---------------------------------------------------------                       
+                                                                                

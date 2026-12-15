@@ -1,0 +1,31 @@
+## Description
+The flash access-control interface between the Life Cycle Controller (lc_ctrl) and the Flash Controller (flash_ctrl) is too coarse to express the required policy for the creator seed, owner seed, isolated flash information partition, and hardware reads of the seed pages. Software access to the creator seed, software access to the owner seed, software read access to the isolated partition, software write access to the isolated partition, and hardware read access to the seeds are not independently controllable, so some required life-cycle access combinations cannot be represented correctly.
+
+## Expected Behavior
+For this issue, "accessible" means read/write, "readable" means read only, and "writeable" means write only.
+
+In RAW and TEST_LOCKED states, neither software nor hardware should have access to the creator seed, owner seed, or isolated partition.
+
+In TEST_UNLOCKED states, software should have write-only access to the isolated partition. Software should still have no access to the creator seed or owner seed, and hardware should still have no access to the seed pages or isolated partition.
+
+In production states before the device has been personalized (`ID blank`), software should be able to access the creator seed, owner seed, and isolated partition, while hardware should not yet be able to read the creator or owner seed.
+
+In production states after the device has been personalized (`ID not blank`), software should lose access to the creator seed but keep access to the owner seed and isolated partition. Hardware should gain read access to the creator and owner seeds, and should still have no access to the isolated partition.
+
+In RMA, software should be able to access the creator seed, owner seed, and isolated partition.
+
+## Actual Behavior
+The current life-cycle-to-flash interface ties these permissions together through coarse enable signals. As a result, the Flash Controller cannot distinguish all required cases independently, and valid combinations of creator-seed software access, owner-seed software access, isolated-partition software read access, isolated-partition software write access, and hardware seed-read access are mis-gated.
+
+## Affected Function
+This affects the Flash Controller's info-partition privilege gating and hardware seed-read control, together with the Life Cycle Controller's decode and broadcast of flash access-rights signals.
+
+## Trigger Condition
+A concrete failing case is a production-state configuration after personalization (`ID not blank`) where creator-seed software access must be Off while owner-seed software access, isolated-partition software read access, isolated-partition software write access, and hardware seed-read access must all be On at the same time.
+
+## Implementation Constraint
+The flash/lc integration should expose separate life-cycle qualifiers whose identifiers include the exact tokens `creator_seed_sw_rw_en`, `owner_seed_sw_rw_en`, `iso_part_sw_rd_en`, `iso_part_sw_wr_en`, and `seed_hw_rd_en`. These qualifiers must be independently controllable rather than collapsed into coarse provision or iso-flash enables.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

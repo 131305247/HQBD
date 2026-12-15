@@ -1,0 +1,80 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.3.2, pluggy-1.6.0 -- /venv/bin/python3
+cachedir: /rundir/harness/.cache
+rootdir: /src
+collecting ... collected 4 items
+
+../../src/test_runner.py::test_bst[6-5]      -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797229784
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_binary_search_tree.test_bst_sorter (1/1)
+    85.00ns INFO     test                               Test passed.
+    85.00ns INFO     cocotb.regression                  test_binary_search_tree.test_bst_sorter passed
+    85.00ns INFO     cocotb.regression                  *************************************************************************************************
+                                                        ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************
+                                                        ** test_binary_search_tree.test_bst_sorter   PASS          85.00           0.00      29692.33  **
+                                                        *************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                            85.00           0.01      10763.39  **
+                                                        *************************************************************************************************
+Running with: DATA_WIDTH = 6, ARRAY_SIZE = 5
+PASSED
+../../src/test_runner.py::test_bst[16-10]      -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797229785
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_binary_search_tree.test_bst_sorter (1/1)
+    85.00ns INFO     test                               Test passed.
+    85.00ns INFO     cocotb.regression                  test_binary_search_tree.test_bst_sorter passed
+    85.00ns INFO     cocotb.regression                  *************************************************************************************************
+                                                        ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************
+                                                        ** test_binary_search_tree.test_bst_sorter   PASS          85.00           0.00      63313.06  **
+                                                        *************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                            85.00           0.00      25643.09  **
+                                                        *************************************************************************************************
+Running with: DATA_WIDTH = 16, ARRAY_SIZE = 10
+PASSED
+../../src/test_runner.py::test_bst[6-15]      -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797229785
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_binary_search_tree.test_bst_sorter (1/1)
+    85.00ns INFO     test                               Test passed.
+    85.00ns INFO     cocotb.regression                  test_binary_search_tree.test_bst_sorter passed
+    85.00ns INFO     cocotb.regression                  *************************************************************************************************
+                                                        ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************
+                                                        ** test_binary_search_tree.test_bst_sorter   PASS          85.00           0.00      61521.28  **
+                                                        *************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                            85.00           0.00      24835.66  **
+                                                        *************************************************************************************************
+Running with: DATA_WIDTH = 6, ARRAY_SIZE = 15
+PASSED
+../../src/test_runner.py::test_bst[32-15]      -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /venv/bin/python3
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Icarus Verilog version 13.0 (stable)
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797229785
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_binary_search_tree.test_bst_sorter (1/1)
+    85.00ns INFO     test                               Test passed.
+    85.00ns INFO     cocotb.regression                  test_binary_search_tree.test_bst_sorter passed
+    85.00ns INFO     cocotb.regression                  *************************************************************************************************
+                                                        ** TEST                                     STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        *************************************************************************************************
+                                                        ** test_binary_search_tree.test_bst_sorter   PASS          85.00           0.00      54313.81  **
+                                                        *************************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                            85.00           0.00      23867.97  **
+                                                        *************************************************************************************************
+Running with: DATA_WIDTH = 32, ARRAY_SIZE = 15
+PASSED
+
+============================== 4 passed in 1.39s ===============================

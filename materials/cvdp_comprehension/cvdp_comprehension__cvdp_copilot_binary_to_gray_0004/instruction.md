@@ -1,0 +1,1 @@
+Identify the section of the testbench `tb_binary_to_gray.sv` that tests four-bit inputs between `0101` and `1001` for verifying the functionality. Provide the response in a single code snippet.

@@ -1,0 +1,1 @@
+The merged_data signal serves as a temporary buffer to accumulate data from multiple writes, organizing them sequentially for output when the buffer is full. During each write operation, it aligns each new input write (wr_data_in) at the most significant position while shifting the previously written data down in the buffer.

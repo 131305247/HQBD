@@ -1,0 +1,23 @@
+```
+ce      = 1;
+a_we    = 0;
+a_oe    = 1;
+b_we    = 1;
+b_oe    = 0;
+a_addr  = $random();
+b_addr  = a_addr;
+b_wdata = $random();
+```
+```
+ce      = 1;
+a_we    = 1;
+a_oe    = 0;
+b_we    = 0;
+b_oe    = 1;
+a_addr  = $random();
+b_addr  = $random();
+a_wdata = $random();
+while(a_addr == b_addr) begin
+    b_addr  = $random();
+end
+```

@@ -1,0 +1,15 @@
+## Description
+OpenTitan's Power Manager (pwrmgr) contains escalation clock-timeout logic that is supposed to detect when the alert escalation path stops responding while the system is in its normal active state. If the escalation clock remains inactive for more than 128 pwrmgr clock cycles, pwrmgr must treat that as an escalation fault and initiate a local escalation reset.
+
+## Expected Behavior
+A stall shorter than the 128-cycle timeout threshold must not trigger an escalation reset. Once the escalation clock has been inactive long enough to exceed that threshold, the timeout condition must persist until reset handling takes effect. Even if the escalation clock starts toggling again shortly after the threshold is crossed, pwrmgr must still disable CPU fetch and issue the escalation reset request.
+
+## Actual Behavior
+The timeout condition is not persistent. If the escalation clock stops for only slightly more than the timeout threshold and then restarts soon afterward, pwrmgr can lose the fault indication before the reset path reacts to it. In that case, CPU fetch remains enabled and no escalation reset request is generated even though the timeout threshold was exceeded.
+
+## Trigger Condition
+This bug is triggered in the pwrmgr escalation timeout path when the escalation clock is halted just over the 128-cycle limit and then restarted before the fault has been latched as a persistent reset condition. Very long stalls still trigger the reset reliably, so the failure is most visible in near-threshold cases.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

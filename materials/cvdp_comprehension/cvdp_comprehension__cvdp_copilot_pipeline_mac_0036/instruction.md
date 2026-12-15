@@ -1,0 +1,3 @@
+The `pipeline_mac` is a parameterized Verilog module that implements a 2-stage pipelined Multiply-Accumulate (MAC) operation. It processes input data (multiplicand and multiplier) over N accumulation cycles, producing a final result after N valid inputs. The module includes an input valid signal (valid_i) and outputs both the accumulated result and an output valid signal ( valid_out ).
+
+Explain in three sentences how the design preserves the accuracy of the final accumulated result in the multiplication and accumulation stages when the input valid signal (`valid_i`) temporarily goes low for a few cycles.

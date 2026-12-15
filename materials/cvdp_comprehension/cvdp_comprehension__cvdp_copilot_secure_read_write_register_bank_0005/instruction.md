@@ -1,0 +1,3 @@
+From the given `secure_read_write_register_bank.v` code, identify the code block of the read/write logic (including the relevant always block and conditional statements) that, when the FSM is in `p_STATE_UNLOCKED`, allow normal read operations to all addresses except `0` and `1`—for which any read returns `0`—and enable unrestricted write operations to all addresses; and, conversely, when the FSM is in `p_STATE_LOCKED` or `p_STATE_UNLOCK_STEP1`, enforce that all read operations return `0` and only write operations directed to addresses `0` and `1` are honored, disregarding any writes to other addresses.
+
+

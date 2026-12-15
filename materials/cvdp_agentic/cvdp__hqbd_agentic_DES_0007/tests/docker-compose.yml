@@ -1,0 +1,19 @@
+services:
+  sanity:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir
+    env_file: ./src/.env
+    command: >-
+      pytest /src/test_runner.py -s -v -o cache_dir=/rundir/harness/.cache
+  des_enc:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir
+    env_file: ./src/.env_des_enc
+    command: >-
+      pytest /src/test_runner.py -s -v -o cache_dir=/rundir/harness/.cache
+  des_dec:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir
+    env_file: ./src/.env_des_dec
+    command: >-
+      pytest /src/test_runner.py -s -v -o cache_dir=/rundir/harness/.cache

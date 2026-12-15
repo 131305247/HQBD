@@ -1,0 +1,22 @@
+```systemverilog
+            IDLE: begin
+                if (start)
+                    next_state = COMPUTE;
+                else
+                    next_state = IDLE;
+            end
+```
+```systemverilog
+                COMPUTE: begin
+                    result1 <= compute1;
+                    result2 <= compute2;
+                end
+                DONE: begin
+                    done <= 1;
+                end
+                default: begin
+                    result1 <= 0;
+                    result2 <= 0;
+                    done    <= 0;
+                end
+```

@@ -1,0 +1,1 @@
+Explain in 3 sentences how the state machine of the given design ensures that any events triggered with changes in the select signals (select_a_i, select_b_i, select_c_i)  are ignored while a previous transaction is in progress.

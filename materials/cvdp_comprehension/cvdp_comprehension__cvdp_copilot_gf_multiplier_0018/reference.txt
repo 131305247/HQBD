@@ -1,0 +1,1 @@
+In GF((2<sup>m</sup>)) arithmetic, addition is defined as the XOR operation, which preserves the field's properties without introducing carries as in standard arithmetic. XORing the partial results of each segment ensures that the final output adheres to GF((2<sup>8</sup>)) addition rules, maintaining the consistency of the GF((2<sup>8</sup>)) algebraic structure.

@@ -1,0 +1,5 @@
+It’s commonly said that adding more pipeline registers in a design generally improves performance by breaking up critical paths and reducing the time delay for each stage. However, consider the following two configurations in a `cascaded adder `module where the `REG` parameter controls whether each stage is registered or combinational:
+
+- **`REG = 8'b11111110:`** Only the first stage is combinational, while all subsequent stages are registered.
+- **`REG = 8'b11111111:`** Every stage, including the first, is registered.
+Why does REG = 8'b11111110 offer better performance in terms of reducing the total time to produce a valid output compared to REG = 8'b11111111? Specifically, consider why this is acceptable with the role of the first stage of the adder and whether adding a register there impacts the overall time delay in the adder.Provide the answer in 3 sentences.

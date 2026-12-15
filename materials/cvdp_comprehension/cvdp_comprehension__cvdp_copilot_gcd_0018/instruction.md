@@ -1,0 +1,1 @@
+In the given gcd_top_tb testbench the parameter `WIDTH` is fixed to 6. Explain in 2 sentences what happens to the inputs and testbench results if any value less than 6 is chosen for the parameter `WIDTH`.

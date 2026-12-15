@@ -1,0 +1,1 @@
+The testbench has used assertions to check each 4-bit BCD digit after every shift and adjustment step, ensuring that each digit remains within the valid range of 0 to 9. By flagging any digit out of this range, the testbench can immediately detect and report errors in the conversion process.

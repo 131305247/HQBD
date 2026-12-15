@@ -1,0 +1,1 @@
+In six sentences, explain why the simulate_entry task holds the vehicle_entry_sensor signal high for 10ns. Could this duration be changed, and what would be the impact on the simulation? Relate your explanation to the clock period and state transition timing in the design.

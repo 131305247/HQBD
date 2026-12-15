@@ -1,0 +1,1 @@
+The testbench monitors the total number of input writes (num_inputs) and output write enables (num_wr_en_out) to determine the end of the simulation. The simulation concludes when num_inputs reaches the expected input count (num_inputs_expected) and num_wr_en_out matches the expected output count (num_outputs_expected).

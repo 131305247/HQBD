@@ -1,0 +1,1 @@
+Identify the lines of code in the VGA controller testbench that compute whether the horizontal position is in the `active region`, `front porch`, `sync pulse`, and `back porch`. Respond with the relevant code lines only.

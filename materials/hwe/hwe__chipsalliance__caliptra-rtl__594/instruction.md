@@ -1,0 +1,5 @@
+In Caliptra's ECC modular add/subtract helper `ecc_add_sub_mod_alter`, a request is not fully captured when `add_en_i` is pulsed. If software or surrounding logic starts an operation with a single-cycle `add_en_i` pulse and then changes `sub_i`, the operands, or the modulus before `ready_o` asserts, the block can raise `ready_o` while `res_o` reflects the newer input values instead of the original transaction. The correct behavior is that each launched operation is self-contained: after a single `add_en_i` pulse, `ready_o` must indicate that `res_o` is valid for the operation mode, operands, and modulus that were present when the request was accepted, and callers should not need to keep those inputs fixed until completion as long as no new operation is issued before `ready_o`.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

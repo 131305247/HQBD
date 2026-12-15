@@ -1,0 +1,9 @@
+```
+    generate
+        for (i=0; i < NIBBLES_NUM ; i++) begin
+            always @* begin
+                data_per_nibble[i] = data[(i*4)+3: (i*4)] ;
+            end
+        end
+    endgenerate
+```

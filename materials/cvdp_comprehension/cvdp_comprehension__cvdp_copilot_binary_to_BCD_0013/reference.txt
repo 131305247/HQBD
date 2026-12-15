@@ -1,0 +1,1 @@
+In the BCD to Binary conversion, Multiplying the accumulated binary value by 10 shifts its decimal position to the left, creating space for the next BCD digit to be added. This ensures that each 4-bit BCD digit is properly weighted according to its positional value (ones, tens, hundreds, etc.) in the final binary result.

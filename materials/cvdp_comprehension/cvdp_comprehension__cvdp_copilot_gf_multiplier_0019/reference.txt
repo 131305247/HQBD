@@ -1,0 +1,1 @@
+The order of segments in `a` and `b` is rearranged in Test Case 2 to ensure whether the `gf_mac` module estimates segment-wise results independently of their position. Since the XOR of results is independent of the order, the `expected_result` remains the same (0x3F), verifying that the module’s behavior is consistent regardless of segment arrangement.

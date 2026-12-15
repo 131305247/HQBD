@@ -1,0 +1,1 @@
+If `POLY_TAP` exceeds `POLY_LENGTH`, the module attempts to access a shift register bit `prbs[i][POLY_TAP]` that doesn't exist since `prbs[i]` is only `POLY_LENGTH` bits long. The module does not include parameter checks to prevent this, so it cannot check if `POLY_TAP` is less than or equal to `POLY_LENGTH` or greater than it. This will lead to undefined output at `data_out`.

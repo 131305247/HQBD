@@ -1,0 +1,16 @@
+services:
+
+  xrun:
+    image: __VERIF_EDA_IMAGE__
+    volumes:
+      - ./src/:/src/    # Infrastructure location
+    env_file: ./src/.env
+    command: pytest /src/process.py -v -s
+    networks:
+      - licnetwork
+
+networks:
+  licnetwork:
+    name: licnetwork
+    external: true
+

@@ -1,0 +1,22 @@
+```systemverilog
+    assign next_dbi_data_out = { ({8{dbi_bits[4]}} ^ dat4 ), ({8{dbi_bits[3]}} ^ dat3 ), ({8{dbi_bits[2]}} ^ dat2) , ({8{dbi_bits[1]}} ^ dat1) ,
+                                 ({8{dbi_bits[0]}} ^ dat0)  };
+```
+
+```systemverilog
+always @(posedge clk or negedge rst_n)
+  begin: dbi_data_out_register
+    if (!rst_n)
+      begin
+        dbi_data_out <= 45'h0;
+      end
+    else if (!dbi_enable)
+      begin
+        dbi_data_out <= {5'b0_0000,data_in};        //latching input as output
+      end
+   else
+      begin
+        dbi_data_out <= {dbi_bits,next_dbi_data_out}; //latching encoded input
+      end
+  end 
+```

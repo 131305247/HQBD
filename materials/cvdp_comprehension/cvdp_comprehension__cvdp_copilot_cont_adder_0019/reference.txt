@@ -1,0 +1,7 @@
+```
+if (sum_accum + data_in >= THRESHOLD_VALUE || sum_accum + data_in <= -1*THRESHOLD_VALUE) begin
+   sum_out   <= sum_accum + data_in;
+   sum_ready <= 1'b1;
+   sum_accum <= {DATA_WIDTH{1'b0}};
+end
+```

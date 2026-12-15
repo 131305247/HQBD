@@ -1,0 +1,19 @@
+services:
+  test_padding:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir
+    env_file: ./src/.env
+    command: >-
+      pytest /src/test_runner.py -s -v -o cache_dir=/rundir/harness/.cache
+  test_decrypt:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir
+    env_file: ./src/.env_decrypt
+    command: >-
+      pytest /src/test_runner_dec_top.py -s -v -o cache_dir=/rundir/harness/.cache
+  test_encrypt:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir
+    env_file: ./src/.env_encrypt
+    command: >-
+      pytest /src/test_runner_enc_top.py -s -v -o cache_dir=/rundir/harness/.cache

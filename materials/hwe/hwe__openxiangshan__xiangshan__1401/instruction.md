@@ -1,0 +1,5 @@
+Observed behavior: in XiangShan's load pipeline, a load that is rejected by the DCache miss queue/MSHR is marked for replay from the reservation station (RS). If a matching refill, meaning the returning cache-line data for that miss, arrives before the replay is reissued, the slow replay feedback still reports the load as needing replay, which adds an unnecessary extra refill-to-use delay. Expected behavior: when a refill for the same load address arrives in that window, the load should be treated as satisfied by the refill and the slow replay feedback should report it as a hit instead of forcing another replay. Affected function: LoadUnit slow replay feedback for miss-queue reject cases in the memory subsystem. Trigger condition: a load issues, the DCache cannot accept its miss request, and a refill for the same load address arrives before the replayed load is sent again.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

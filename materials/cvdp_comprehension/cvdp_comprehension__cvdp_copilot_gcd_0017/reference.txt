@@ -1,0 +1,5 @@
+``` 
+expected_gcd = compute_gcd(a_in, b_in, c_in);
+
+expected_gcd = expected_gcd & ((1 << WIDTH) - 1);
+```

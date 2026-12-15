@@ -1,0 +1,1 @@
+If `encoder_control_in` changes from `8'b00000000` to `8'b00000001`, the encoder switches from data encoding mode to control encoding mode. This change sets `sync_word` to `2'b10`, indicating a control word, and clears `encoded_data` by setting it to `64'b0`. As a result, `encoder_data_out` will output `2'b10` followed by 64 zeros in the next clock cycle.

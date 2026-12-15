@@ -1,0 +1,1 @@
+Explain how the testbench verifies the correct behavior of the `compression_engine` module when the input vector `num_i` contains multiple set bits. Specifically, describe how the `compute_expected` task ensures the expected `mantissa_o` and `exponent_o` values are computed for comparison. Provide your response in **four sentences**.

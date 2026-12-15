@@ -1,0 +1,5 @@
+In Caliptra 2.0, the VeeR RISC-V core's AXI (Advanced eXtensible Interface) to AHB (Advanced High-performance Bus) bridge mishandles back-to-back read requests. If one read is followed immediately by a second read and the AHB side deasserts HREADY to stall that second transfer, the bridge can change the stalled request from an AHB NONSEQ transfer to SEQ and drive an aligned HADDR value instead of preserving the originally requested address, including its low byte-offset bits. The affected block is the VeeR AXI-to-AHB bridge used by Caliptra's RISC-V subsystem. The correct behavior is that a stalled second read in this back-to-back sequence must remain a NONSEQ AHB transfer and must hold the exact requested address until the AHB transfer is accepted.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

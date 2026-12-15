@@ -1,0 +1,1 @@
+The `display_result` task processes phrases and keys in reverse order to match how hardware stores data, with the most significant byte (MSB) first. This ensures the testbench displays and verifies the data in the same way it is handled inside the RTL module `caesar_cipher`.

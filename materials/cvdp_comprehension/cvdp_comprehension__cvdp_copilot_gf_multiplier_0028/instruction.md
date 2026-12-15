@@ -1,0 +1,1 @@
+Explain in three sentences why the `gf_mac_tb` testbench uses an invalid `WIDTH` (34 bits) for one instantiation, how it affects the results, and why this test is critical for system-level validation.

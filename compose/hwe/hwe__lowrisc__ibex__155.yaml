@@ -1,0 +1,7 @@
+services:
+  default:
+    image: ghcr.io/pku-liang/lowrisc_m_ibex:pr-155
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: none
+    working_dir: /home/ibex

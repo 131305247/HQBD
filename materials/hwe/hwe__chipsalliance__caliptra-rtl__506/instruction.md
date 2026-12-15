@@ -1,0 +1,5 @@
+In Caliptra's `entropy_src` block, the firmware-override observe FIFO overflow indicator is not held in a stable, software-visible state. The observe FIFO is the buffer that lets firmware read raw entropy samples through `FW_OV_RD_DATA`. When firmware override mode is enabled and new entropy samples keep arriving after that FIFO has become full, `FW_OV_RD_FIFO_OVERFLOW` can appear only as a pulse instead of staying asserted. As a result, firmware can miss the fact that samples were dropped and cannot reliably tell whether the data it reads from `FW_OV_RD_DATA` is still a contiguous stream of samples. The expected behavior is that once the firmware-override observe FIFO overflows, `FW_OV_RD_FIFO_OVERFLOW` remains asserted on repeated reads until the observe FIFO has been completely drained and sampling has restarted with contiguous data again; only then should the status clear.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

@@ -1,0 +1,15 @@
+## Description
+The HMAC (Hash-based Message Authentication Code) IP exposes the current digest through `DIGEST_0`..`DIGEST_15` control/status registers (CSRs), and those registers can continue to hold the previous digest until a new hash operation starts. In secure-wipe flows and in digest reads performed after changing the HMAC configuration, readback for SHA-2 384 and SHA-2 512 is not handled consistently with this retained-digest behavior. Smaller-digest layouts are still treated as if the unused DIGEST words must always read back as zero, which leads to digest mismatches when a retained or wiped digest is read.
+
+## Expected Behavior
+Digest CSR readback must be interpreted according to the digest size that produced the digest currently visible in the registers: SHA-2 256 uses `DIGEST_0`..`DIGEST_7`, SHA-2 384 uses `DIGEST_0`..`DIGEST_11`, and SHA-2 512 uses `DIGEST_0`..`DIGEST_15`. For SHA-2 256 and SHA-2 384, the remaining DIGEST words are not part of the digest and must not be required to read as zero. If `wipe_secret` is triggered, any digest still visible in the DIGEST CSRs must be treated as corrupted regardless of digest size or HMAC key length.
+
+## Affected Function
+The affected functionality is the HMAC IP DIGEST CSR readback path, including retained-digest handling across configuration changes and secret-wipe behavior for SHA-2 256, SHA-2 384, and SHA-2 512 operation.
+
+## Trigger Condition
+This is triggered when software or verification reads the DIGEST CSRs after a SHA-2 384 or SHA-2 512 operation, after changing digest size or HMAC key length while the previous digest is still retained, or after asserting `wipe_secret` before that retained or current digest is replaced by a new operation.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

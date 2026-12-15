@@ -1,0 +1,1 @@
+Identify as a percentage value, the throughput achieved by the provided `matrix_multiplier` module and explain how the design manages intermediate results to achieve this throughput value. Provide the answer in 5 sentences.

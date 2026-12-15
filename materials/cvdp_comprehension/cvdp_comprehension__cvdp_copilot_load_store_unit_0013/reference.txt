@@ -1,0 +1,27 @@
+```verilog
+            2'b11: begin
+              two_transactions = 1'b1 ; 
+              addr_0 = word_addr ;
+              be_0 = 4'b1000;
+              addr_1 = next_word_addr ;
+              be_1 = 4'b0001;
+            end
+```
+
+```verilog
+    end else if (dmem_rvalid_i) begin
+      rdata_0_q  <= dmem_rsp_rdata_i;
+      rdata_1_q  <= rdata_0_q;
+    end
+```
+
+```verilog 
+        dmem_rsp_data     = rdata_0_q | rdata_1_q ;
+```
+
+```verilog
+      2'b11: begin
+        if (data_sign_ext_q) rdata_h_ext ={{16{dmem_rsp_data[7]}}, dmem_rsp_data[7:0] , dmem_rsp_data[31:24] };
+        else rdata_h_ext =  {16'h0000, dmem_rsp_data[7:0], dmem_rsp_data[31:24] };
+      end
+```

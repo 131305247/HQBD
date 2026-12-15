@@ -1,0 +1,5 @@
+Observed behavior: Rocket Chip can compute the Tile input widths for HartID (the per-hart identifier) and ResetVector (the tile boot address) incorrectly. When a design elaborates and connects per-tile HartID and reset-vector values, especially in a heterogeneous tile configuration, elaboration can fail because the Tile ports are narrower than the supplied signals. Expected behavior: the Tile-facing HartID and ResetVector ports should use the full configured widths, so those connections are width-correct and heterogeneous tile configurations elaborate successfully. Affected function: HartID/ResetVector width calculation for signals entering a Tile. Trigger condition: elaborating a configuration that propagates HartID and reset-vector values into one or more tiles, particularly when different tile types are present.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

@@ -1,0 +1,1 @@
+Explain in 2 sentences, how does the testbench ensures that the arbiter respects the priority of the requests?

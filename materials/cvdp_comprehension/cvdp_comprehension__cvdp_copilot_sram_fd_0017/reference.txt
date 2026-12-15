@@ -1,0 +1,8 @@
+```
+if (a_oe) begin
+   a_rdata     <= mem[a_addr];
+end
+if (a_we) begin
+   mem[a_addr] <= a_wdata;
+end
+```

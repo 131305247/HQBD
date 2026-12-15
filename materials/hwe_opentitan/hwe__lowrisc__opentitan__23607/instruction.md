@@ -1,0 +1,15 @@
+## Description
+The Entropy Distribution Network (EDN) hardware-controlled command path to the Cryptographically Secure Random Number Generator (CSRNG) can violate the CSRNG command valid/ready protocol when CSRNG reports an acknowledge/status error while an EDN hardware command is already pending. The affected logic is the EDN path that issues hardware-controlled CSRNG commands, including the boot request mode sequence.
+
+## Expected Behavior
+After EDN asserts the CSRNG command-valid signal for a hardware command, it must keep that request asserted until CSRNG raises the corresponding ready signal and the valid/ready handshake completes. If CSRNG reports an acknowledge/status error before that handshake completes, EDN must still finish the outstanding handshake first. Only after the handshake is complete should EDN record the CSRNG acknowledge error, raise its recovery status, and move into its reject/error state.
+
+## Actual Behavior
+If CSRNG signals an acknowledge/status error while the request is stalled and CSRNG is still not ready, EDN can drop the command-valid signal immediately. This cancels the in-flight hardware command before the handshake completes and violates the EDN-to-CSRNG valid/ready protocol.
+
+## Trigger Conditions
+This happens when EDN is issuing a hardware-controlled CSRNG command, CSRNG is backpressuring the interface so the request is waiting with valid high and ready low, and a CSRNG acknowledge/status error is reported during that stall. A representative case is boot request mode, where EDN has started a boot-time instantiate or generate command and CSRNG is not yet ready to accept it.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

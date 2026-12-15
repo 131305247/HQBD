@@ -1,0 +1,1 @@
+Explain in four sentences how introducing the `i_pause` signal during Test 4 validates the design's ability to manage interruptions in data transfer.

@@ -1,0 +1,5 @@
+Observed behavior: In Rocket Chip's CSR trap-return logic, executing `mret` (the machine-mode `xRET` instruction used to return from a trap) leaves `mstatus.MPIE` cleared after the return. In the verified case, `MIE` is set, a breakpoint trap is taken, and after the handler executes `mret`, the saved previous interrupt-enable bit `MPIE` is still 0. Expected behavior: RISC-V trap-return semantics require `xRET` to copy `xPIE` into `xIE` and then set `xPIE` to 1. For the machine-mode case, `mret` should therefore leave `mstatus.MPIE` equal to 1 after returning from the trap. Affected function: CSR / privilege-state handling for trap-return instructions, specifically the `mret` path that updates `mstatus`. Trigger condition: returning from a machine-mode trap with `mret` after the prior interrupt-enable state has been saved in `MPIE`.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

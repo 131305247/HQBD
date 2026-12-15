@@ -1,0 +1,1 @@
+If **enable_in** input is toggled HIGH and LOW every 10 cycles, calculate how long it will take for **o_count** to reach **10'b0000001111** in **BINARY_DOWN** mode (**mode_in = 3'b001**) starting from **10'b0000000000**. Assume `clk_in` is  `50 MHz` and `N` is `10`. Provide the response in four sentences.

@@ -1,0 +1,12 @@
+{
+  "mode": "files",
+  "written": [
+    "rtl/huffman_encoder.sv",
+    "rtl/single_port_ram.sv"
+  ],
+  "missing": [],
+  "blocks": [
+    "rtl/huffman_encoder.sv",
+    "rtl/single_port_ram.sv"
+  ]
+}

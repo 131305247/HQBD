@@ -1,0 +1,1 @@
+What is the behavior of the RTL when one of the indices in the mapping_in input, which is composed of N concatenated mapping indices, exceeds the value of N? Describe in detail how the RTL manages indices that fall outside the expected range. Additionally, discuss whether it is feasible to input such an out-of-range index value. Provide the response in three sentences.

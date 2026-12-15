@@ -1,0 +1,6 @@
+```
+for (j = 0; j < PARITY_BIT; j = j + 1) 
+begin
+    data_out[(1 << j)] = parity[j];
+end
+```

@@ -1,0 +1,7 @@
+services:
+  default:
+    image: ghcr.io/pku-liang/chipsalliance_m_rocket-chip:pr-542
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: none
+    working_dir: /home/rocket-chip

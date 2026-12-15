@@ -1,0 +1,9 @@
+Caliptra is a hardware Root of Trust IP. Its `caliptra_top` module includes an optional internal Quad Serial Peripheral Interface (QSPI) host interface controlled by `CALIPTRA_INTERNAL_QSPI`. With that option enabled, `caliptra_top` exposes the QSPI data bus as one bidirectional `inout` port, `qspi_d_io`. That interface is awkward for integrations that use standard pad-cell style wiring, where pad input, pad output, and output-enable are separate signals. Those integrations cannot connect the QSPI data bus cleanly because `caliptra_top` does not provide separate top-level data input, data output, and output-enable ports.
+
+The affected block is the `caliptra_top` QSPI/SPI host top-level interface and any top-level testbench or wrapper that instantiates it. The problem is triggered when `CALIPTRA_INTERNAL_QSPI` is defined and the integration connects QSPI through split pad signals instead of a single bidirectional SystemVerilog wire.
+
+The QSPI clock and chip-select signals should remain ordinary outputs. The QSPI data bus should be exposed at the top level as separate per-bit input, output, and output-enable signals, matching the issue's proposed shape of `qspi_d_i`, `qspi_d_o`, and `qspi_d_oe`, or an equivalent Caliptra output-enable naming convention. There should be no on-chip tristate on `caliptra_top`'s data port; external pad logic can combine the split signals into a bidirectional pad. Under this configuration, a wrapper that instantiates `caliptra_top` with separated QSPI input, output, and output-enable signals should elaborate successfully.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

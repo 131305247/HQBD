@@ -1,0 +1,5 @@
+The backend reorder buffer (ROB) uses the `commitInstr` performance counter to report how many instructions retire. After the timing optimization introduced in #1644, this accounting can overcount retirements: during a single-instruction commit sequence, `commitInstr` may increment twice even though only one instruction actually commits, which makes IPC appear higher than it is. Expected behavior: each committed instruction must contribute exactly one to `commitInstr`, so a one-instruction commit sequence produces a `commitInstr` increment of one and IPC matches the true retirement rate. Affected function: ROB retirement performance accounting, specifically `commitInstr`. Trigger condition: this occurs when the ROB's commit accounting uses commit-count information and the commit-valid decision from different cycles after the #1644 timing change, causing the same retirement sequence to be charged again.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

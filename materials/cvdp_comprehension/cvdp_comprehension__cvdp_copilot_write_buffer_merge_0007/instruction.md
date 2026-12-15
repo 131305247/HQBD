@@ -1,0 +1,1 @@
+Explain in two sentences how does the tb_write_buffer_merge testbench determine when to end the simulation based on input and output counts?

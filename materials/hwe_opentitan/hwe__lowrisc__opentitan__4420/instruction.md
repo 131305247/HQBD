@@ -1,0 +1,15 @@
+## Description
+The OpenTitan Key Manager (`keymgr`) IP has a bug in the logic that controls `CFGEN`, the hardware-maintained bit that keeps key manager configuration control/status registers (CSRs) writable before an operation begins. After `keymgr` has completed its one-time initialization and is already idle in the initialized state, software can still write `CONTROL.INIT`. That write is supposed to be ignored once initialization is complete, but the current design clears `CFGEN` again.
+
+## Expected Behavior
+Once `keymgr` has completed initialization and no key manager operation is in progress, writing `CONTROL.INIT` again must not change the configuration-write-enable state. `CFGEN` must remain asserted, and configuration CSRs gated by `CFGEN`, including `KEY_VERSION`, must stay writable until software starts a real operation with `CONTROL.START`.
+
+## Actual Behavior
+A redundant write to `CONTROL.INIT` after initialization clears `CFGEN` even though no operation has started. As a result, `keymgr` still appears initialized, but its configuration CSRs become locked prematurely. One observable symptom is that a subsequent write to `KEY_VERSION` is ignored.
+
+## Trigger Condition
+Bring `keymgr` through its normal initialization so that it reaches the initialized idle state with `CFGEN` asserted and `KEY_VERSION` writable. Then write `CONTROL.INIT` again before issuing `CONTROL.START`.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

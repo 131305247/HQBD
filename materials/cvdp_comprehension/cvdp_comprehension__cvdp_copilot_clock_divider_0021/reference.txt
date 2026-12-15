@@ -1,0 +1,1 @@
+Each `sel` value sets the clock division factor to 2, 4, or 8 and the output clock's period becomes longer with higher division. The testbench varies the delay for each `sel` to allow sufficient time to observe multiple cycles of the slower output clocks, ensuring proper verification of each division factor.

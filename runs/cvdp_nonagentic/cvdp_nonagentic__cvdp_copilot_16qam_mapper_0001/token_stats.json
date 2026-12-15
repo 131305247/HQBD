@@ -1,0 +1,23 @@
+{
+  "sample_id": "cvdp_nonagentic__cvdp_copilot_16qam_mapper_0001",
+  "split": "cvdp_nonagentic",
+  "task": "hqbd_cvdp_nonagentic",
+  "models": {
+    "anthropic/deepseek-v4.1-flash": {
+      "input_tokens": 1067,
+      "output_tokens": 12312,
+      "total_tokens": 13379,
+      "input_tokens_cache_read": 0,
+      "input_tokens_cache_write": 0,
+      "reasoning_tokens": 11263
+    }
+  },
+  "totals": {
+    "input_tokens": 1067,
+    "output_tokens": 12312,
+    "total_tokens": 13379,
+    "input_tokens_cache_read": 0,
+    "input_tokens_cache_write": 0,
+    "reasoning_tokens": 11263
+  }
+}

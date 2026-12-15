@@ -1,0 +1,178 @@
+{
+  "classification": {
+    "by_commercial": {
+      "false": 1009,
+      "true": 280
+    },
+    "by_difficulty": {
+      "easy": 356,
+      "hard": 110,
+      "medium": 308,
+      "null": 515
+    },
+    "by_execution": {
+      "agent": 677,
+      "comprehension": 123,
+      "nonagent": 489
+    },
+    "by_runnable": {
+      "false": 516,
+      "true": 773
+    },
+    "by_source": {
+      "cvdp": 872,
+      "hwe": 417
+    },
+    "by_task_type": {
+      "agentic_code_generation": 160,
+      "code_comprehension": 123,
+      "heavy_agentic_code_generation": 100,
+      "issue_resolution": 417,
+      "nonagentic_code_generation": 489
+    },
+    "by_toolchain": {
+      "licensed_eda": 271,
+      "none": 123,
+      "oss": 650,
+      "vcs": 245
+    }
+  },
+  "counts": {
+    "cvdp_agentic": 99,
+    "cvdp_agentic_eda": 61,
+    "cvdp_comprehension": 123,
+    "cvdp_heavy": 77,
+    "cvdp_heavy_eda": 23,
+    "cvdp_nonagentic": 302,
+    "cvdp_nonagentic_eda": 187,
+    "hwe": 172,
+    "hwe_opentitan": 245
+  },
+  "generated_at": "2026-12-14T09:58:54.271043+00:00",
+  "non_runnable": {
+    "by_split": {
+      "cvdp_agentic_eda": 61,
+      "cvdp_heavy_eda": 23,
+      "cvdp_nonagentic_eda": 187,
+      "hwe_opentitan": 245
+    },
+    "note": "Registered and classified in data/ and materials/, with instruction, initial files and native harness preserved. runner.py does not execute them because the licensed EDA/VCS images are not redistributable.",
+    "requirements": {
+      "licensed_eda": "Cadence Xcelium (xrun) + IMC license; set up an image containing __VERIF_EDA_IMAGE__ and point compose at it before running",
+      "vcs": "Synopsys VCS; the OpenTitan image was not published and must be built locally"
+    },
+    "total": 516
+  },
+  "non_runnable_counts": {
+    "cvdp_agentic_eda": 61,
+    "cvdp_heavy_eda": 23,
+    "cvdp_nonagentic_eda": 187,
+    "hwe_opentitan": 245
+  },
+  "non_runnable_total": 516,
+  "original_counts": {
+    "cvdp_agentic": 160,
+    "cvdp_comprehension": 123,
+    "cvdp_heavy": 100,
+    "cvdp_nonagentic": 489,
+    "hwe": 417
+  },
+  "original_total": 1289,
+  "runnable_counts": {
+    "cvdp_agentic": 99,
+    "cvdp_comprehension": 123,
+    "cvdp_heavy": 77,
+    "cvdp_nonagentic": 302,
+    "hwe": 172
+  },
+  "runnable_total": 773,
+  "sources": {
+    "extracted": "../原版数据集/extracted",
+    "hqbd_v020": "../HQBD_agent_oss_v0.2.0"
+  },
+  "splits": {
+    "cvdp_agentic": {
+      "bytes": 2704316,
+      "count": 99,
+      "execution": "agent",
+      "runnable": true,
+      "sha256": "79b3a7c5de1a5384bc4bded20ea0ae3105affa3234ea43df45a26a8574f38971",
+      "task_type": "agentic_code_generation",
+      "toolchain": "oss"
+    },
+    "cvdp_agentic_eda": {
+      "bytes": 1150333,
+      "count": 61,
+      "execution": "agent",
+      "runnable": false,
+      "sha256": "a316d210881319aa06552ab2a8463435a5a9e8a5010902fa81377c9cda5641bb",
+      "task_type": "agentic_code_generation",
+      "toolchain": "licensed_eda"
+    },
+    "cvdp_comprehension": {
+      "bytes": 1095502,
+      "count": 123,
+      "execution": "comprehension",
+      "runnable": true,
+      "sha256": "344f28a3fd3331fc9abd8ad8ad0096d8ea75282c5002afebf081498445cc403a",
+      "task_type": "code_comprehension",
+      "toolchain": "none"
+    },
+    "cvdp_heavy": {
+      "bytes": 282183,
+      "count": 77,
+      "execution": "agent",
+      "runnable": true,
+      "sha256": "0580bf1b8f52e32f0e154b719e39c2e9a5071ad08ad355f86c61c1e2a6c9dfed",
+      "task_type": "heavy_agentic_code_generation",
+      "toolchain": "oss"
+    },
+    "cvdp_heavy_eda": {
+      "bytes": 83267,
+      "count": 23,
+      "execution": "agent",
+      "runnable": false,
+      "sha256": "99711db7963a7b122ddc6c80358fb90a306757b83807670a7081d99d4bf356e7",
+      "task_type": "heavy_agentic_code_generation",
+      "toolchain": "licensed_eda"
+    },
+    "cvdp_nonagentic": {
+      "bytes": 2154422,
+      "count": 302,
+      "execution": "nonagent",
+      "runnable": true,
+      "sha256": "e6d5a5587b4ff3d31df3dd54496ff3c8745e7ae1af8b2cab98676b20b9867fc7",
+      "task_type": "nonagentic_code_generation",
+      "toolchain": "oss"
+    },
+    "cvdp_nonagentic_eda": {
+      "bytes": 1832610,
+      "count": 187,
+      "execution": "nonagent",
+      "runnable": false,
+      "sha256": "6fd384948c5fecf8e19bc255ac76057509070ce5331d4943c1c7583bf119decd",
+      "task_type": "nonagentic_code_generation",
+      "toolchain": "licensed_eda"
+    },
+    "hwe": {
+      "bytes": 349893,
+      "count": 172,
+      "execution": "agent",
+      "runnable": true,
+      "sha256": "39fd27c497e9d65d2f5a6004b108435160a242801ca3246851433b95b687cc04",
+      "task_type": "issue_resolution",
+      "toolchain": "oss"
+    },
+    "hwe_opentitan": {
+      "bytes": 624261,
+      "count": 245,
+      "execution": "agent",
+      "runnable": false,
+      "sha256": "63187024e97e2410466a5ff03470647275b68f40a616515eeed00f8690e9e41a",
+      "task_type": "issue_resolution",
+      "toolchain": "vcs"
+    }
+  },
+  "total": 1289,
+  "version": "0.2.2"
+}

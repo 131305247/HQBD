@@ -1,0 +1,5 @@
+```
+            for (int i = 0; i < TOTAL_INPUT_WIDTH; i++) begin
+                validate_output(1 << i, compute_expected_output(1 << i));
+            end
+```

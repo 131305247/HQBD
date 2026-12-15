@@ -1,0 +1,3 @@
+From the given sorting_engine.sv module, identify the RTL code blocks that ensures the merging of the sorted subarrays back together by repeatedly comparing and picking the smaller of the two “front” elements.
+
+Provide the response in only 2 code blocks with only the relevant lines that compare the front elements specifically when both sub-arrays are not empty, merge the sorted arrays, and write back the sorted array after sub-arrays are exhausted. (exclude procedural block declarations, and irrelevant conditions)

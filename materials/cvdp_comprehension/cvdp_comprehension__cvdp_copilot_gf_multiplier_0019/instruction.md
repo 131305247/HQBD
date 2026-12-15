@@ -1,0 +1,1 @@
+Explain in two sentences, why is the order of segments in `a` and `b` changed in Test Case 2, and how does this affect the expected result?

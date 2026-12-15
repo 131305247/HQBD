@@ -1,0 +1,3 @@
+```
+assign prbs_xor_b[i] = prbs_xor_a[i] ^ data_in[i];
+```

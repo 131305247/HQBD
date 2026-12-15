@@ -1,0 +1,25 @@
+hqbd_hwe: 1 samples (HWE-bench published tasks (no OpenTitan/VCS))
+
+---------------------------------------------------------                       
+hqbd_hwe (1 sample): anthropic/deepseek-v4.1-flash                              
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_hwe                          
+---------------------------------------------------------                       
+                                                                                
+Steps:   1/1 100% | Samples:   1/  1 | mean:  n/a | subprocesses:  0/256, docker:  0/ 1, anthropic:  0/ 1 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_hwe (1 sample): anthropic/deepseek-v4.1-flash                              
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_hwe                          
+                                                                                
+total time:                    1:25:43                                          
+anthropic/deepseek-v4.1-flash  28,903,207 tokens [I: 4,736,546, CW: 0, CR:      
+                             24,088,448, O: 78,213, R: 52,257]                  
+harness_scorer                                                                  
+mean            1.000                                                           
+stderr          0.000                                                           
+Log: logs/2026-12-13T15-51-54+08-00_hqbd-hwe_CSsjcDmw6JVPkeyv6hV7ah.eval        
+---------------------------------------------------------                       
+                                                                                
+hqbd_hwe: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.2/logs/2026-12-13T15-51-54+08-00_hqbd-hwe_CSsjcDmw6JVPkeyv6hV7ah.eval

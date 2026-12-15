@@ -1,0 +1,8 @@
+        2'b11: begin
+        for (i = 0; i < DATA_WIDTH/8; i = i + 1) begin
+            expected_data_out[7*(DATA_WIDTH/8)-1-i] = data_in[6*(DATA_WIDTH/8) + i];
+        end
+        for (i = 0; i < DATA_WIDTH/8; i = i + 1) begin
+            expected_data_out[8*(DATA_WIDTH/8)-1-i] = data_in[7*(DATA_WIDTH/8) + i];
+        end
+    end

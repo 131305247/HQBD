@@ -1,0 +1,10 @@
+```verilog
+// Test Case 4
+a_invalid = {INVALID_WIDTH{1'b0}};
+b_invalid = {INVALID_WIDTH{1'b0}};
+#10;
+$display("Test Case 4");
+$display("a = %h, b = %h, result = %h (Expected: 0), valid_result = %b (Expected: 0), error_flag = %b (Expected: 1)", 
+         a_invalid, b_invalid, result_invalid, valid_result_invalid, error_flag_invalid);
+if (!error_flag_invalid) $display("Test Failed! Error flag is LOW for invalid WIDTH.");
+else $display("Test Case 4 Passed!");

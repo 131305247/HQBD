@@ -1,0 +1,1 @@
+In the Double Dabble algorithm, adding 3 to any BCD digit that reaches 5 or greater ensures that after shifting, each digit stays within the valid BCD range of 0 to 9. Without this adjustment, shifting could cause digits to exceed 9, resulting in values that aren't valid for BCD representation.

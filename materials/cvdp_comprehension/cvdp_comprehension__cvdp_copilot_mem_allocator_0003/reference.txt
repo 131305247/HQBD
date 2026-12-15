@@ -1,0 +1,2 @@
+If the acquire and release addresses are the same (i.e., the first available slot is the one that is just released), `free_slots_n[acquire_addr_r]` will overwrite `free_slots_n[release_addr]` resulting in the slot being allocated despite being marked for release in the same cycle.
+If the acquire and release addresses are different, both `free_slots_n[acquire_addr_r]` and `free_slots_n[release_addr]` are updated independently and one slot is allocated while another is released within the same cycle.

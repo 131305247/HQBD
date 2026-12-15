@@ -1,0 +1,6 @@
+```verilog
+if (decrypt) begin
+    if (current_char >= "A" && current_char <= "Z") begin
+        output_phrase[i * 8 +: 8] = ((current_char - "A" - current_key + 26) % 26) + "A";
+    end
+```

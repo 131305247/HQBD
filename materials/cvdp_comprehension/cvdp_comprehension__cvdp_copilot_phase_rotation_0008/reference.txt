@@ -1,0 +1,7 @@
+```systemverilog
+      apply_inputs_and_check(8'sd127, -8'sd128, 8'sd127, -8'sd128);
+      apply_inputs_and_check(8'sd0, 8'sd0, 8'sd0, 8'sd0);
+      apply_inputs_and_check(8'sd127, 8'sd0, 8'sd127, 8'sd0);
+      apply_inputs_and_check(-8'sd128, -8'sd128, 8'sd0, 8'sd127);
+      apply_inputs_and_check(8'sd127, 8'sd127, -8'sd128, -8'sd128);
+```

@@ -1,0 +1,5 @@
+In Caliptra's AES control finite-state machine, AES-GCM manual operation is not correctly enforced during the GCM TAG phase. When AES-GCM is configured for manual start, the controller is in the TAG phase, and software has already written a complete input block for tag processing, the block can leave its idle state and begin the GHASH (Galois hash) side of tag handling before software issues the explicit START command. The correct behavior is that manual mode must keep the AES-GCM TAG phase idle until START is asserted; loading the full tag input block alone must not consume that input or begin tag processing. This bug affects the AES subsystem's GCM control path under the trigger condition of manual operation plus a fully loaded TAG-phase input block.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

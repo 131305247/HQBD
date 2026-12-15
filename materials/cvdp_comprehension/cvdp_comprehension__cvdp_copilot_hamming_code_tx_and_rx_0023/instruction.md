@@ -1,0 +1,1 @@
+Locate the part of the testbench `tb_hamming_rx` that generates corrupted Hamming code data with a single-bit error, simulating a realistic transmission error. Provide the response only in a single code block.

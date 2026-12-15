@@ -1,0 +1,5 @@
+`ibex_icache` violates its documented core-side instruction response handshake: `valid_o` can depend on `ready_i`, so the cache may withhold an instruction response that is already available internally until the core raises `ready_i`. The expected behavior is concrete and testable: once the cache has assembled a response for the current fetch, it must assert `valid_o` even while `ready_i` is low; `ready_i` should only control when the core consumes that response. This affects the icache output path back to the core and is exposed when fetch is redirected to a half-word-aligned address. In a design that supports 16-bit compressed instructions, a 32-bit instruction can start on a 16-bit boundary and must then be assembled from two fetch words; that completed 32-bit response must still be presented with `valid_o` independent of `ready_i`.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

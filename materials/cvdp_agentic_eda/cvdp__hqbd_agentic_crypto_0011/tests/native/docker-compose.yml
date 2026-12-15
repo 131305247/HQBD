@@ -1,0 +1,17 @@
+services:
+
+  xrun:
+    build: .
+    volumes:
+      - ./src/:/src/:ro # Infrastructure location
+#      - ../../rundir:/code/rundir:rw
+    env_file : ./src/.env
+    working_dir: /code/rundir
+    command: pytest /src/test_runner.py -v -s
+    networks:
+      - licnetwork
+
+networks:
+  licnetwork:
+      name: licnetwork
+      external: true

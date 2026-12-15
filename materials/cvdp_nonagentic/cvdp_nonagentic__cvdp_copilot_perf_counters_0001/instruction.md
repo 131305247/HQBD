@@ -1,0 +1,48 @@
+Based on the requirements below, design a performance counter module that counts events triggered by a CPU and has a software-controlled reset.
+
+**Requirements**:
+- The counter will increment when a trigger event from the CPU pipeline (`cpu_trig_i`) is received.
+- The counter's value should only be readable via a software request (`sw_req_i`). If there is no read request, the output should remain zero.
+- Once the software reads the value, the counter resets to zero in the next cycle.
+- The counter and the software read are independent and have no protocol dependencies.
+- The counter width should be parameterizable.
+- Use positive edge-triggered flip-flops with an asynchronous reset.
+
+**Interface Definition**:
+- `clk`: Clock signal (input).
+- `reset`: Active-high reset signal (input).
+- `sw_req_i`: Software request signal (input).
+- `cpu_trig_i`: CPU trigger signal (input).
+- `p_count_o [CNT_W-1:0]`: Performance counter output (output).
+
+**Behavior**:
+- On reset, the counter value is set to zero.
+- The counter starts incrementing when `cpu_trig_i` is active, but the value is only output on `p_count_o` when a software read (`sw_req_i`) occurs.
+- After the software reads the counter, it resets to zero on the next cycle.
+
+```
+{
+    "signal": [
+        { "name": "clk", "wave": "p........" },
+        { "name": "reset", "wave": "10......." },
+        { "name": "sw_req_i", "wave": "0...10..." },
+        { "name": "cpu_trig_i", "wave": "0.1.0.1.." },
+        { "name": "count_q", "wave": "0123..567", "data": [ "0", "1", "2", "3", "4", "5", "6" ] },
+        { "name": "p_count_o", "wave": "2...22...", "data": [ "0", "1", "0", "3", "4", "5", "6" ] }
+    ]
+}
+```
+
+**Boundary Conditions:**
+- The counter should handle overflow correctly based on its parameterized width (`CNT_W`).
+
+Provide a parameterizable Verilog module that meets these requirements. Ensure all timing and synchronization aspects, such as clock and reset behavior, are clearly handled.
+
+## Output format
+
+You have no tools. Return the complete final content of every requested file. Use this exact shape for each file and nothing else:
+
+### FILE: <relative/path>
+```systemverilog
+<complete file content>
+```

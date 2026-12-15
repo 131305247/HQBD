@@ -1,0 +1,18 @@
+## Description
+The OpenTitan reset manager (`rstmgr`) can falsely flag a reset consistency failure on a software-controlled leaf reset, which is a reset output that `rstmgr` drives to an individual downstream block. The `rstmgr_cnsty_chk` logic is expected to accept two valid causes for such a leaf reset: an asserted parent reset, or a software reset request written through the software reset control and status register (CSR). For a software-only leaf reset there is no parent reset assertion, so the software request must still be recognized as the source when the child-reset indication becomes visible after synchronization into the `rstmgr` clock domain.
+
+## Expected Behavior
+If software requests a leaf reset and that request causes the downstream reset to assert, `rstmgr` must treat the reset as valid even when software deasserts the CSR bit quickly. The consistency checker must recognize the reset as software-initiated and must not raise a reset consistency alert solely because the synchronized child-reset indication becomes visible after the software request pulse has ended.
+
+## Actual Behavior
+A valid software-initiated leaf reset can be reported as inconsistent. When the software reset request is only a short pulse, the synchronized child-reset indication can become visible after the request is no longer visible to the checker, so the software-reset case is missed and a reset consistency alert is raised.
+
+## Affected Function
+This bug affects the reset manager IP's software-controlled leaf reset path, specifically the interaction between leaf-reset generation and the `rstmgr_cnsty_chk` consistency checker for software-requested resets that do not have a parent reset assertion.
+
+## Trigger Condition
+The failure occurs when software issues a leaf reset through the software reset control and status register, there is no corresponding parent reset assertion, and software clears the request quickly enough that the request pulse does not overlap with the synchronized child-reset indication seen by `rstmgr`.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

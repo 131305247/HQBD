@@ -1,0 +1,1 @@
+Explain in two sentences, why is XOR operation used to combine the partial results in the `gf_mac` module instead of simple addition?

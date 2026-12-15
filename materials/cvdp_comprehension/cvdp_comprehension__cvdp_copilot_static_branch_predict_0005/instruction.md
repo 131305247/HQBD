@@ -1,0 +1,1 @@
+The 32-bit RISC-V uncompressed branch instruction `instr`, BEQ with positive offset, is encoded by the 32-bit hexadecimal value 32'h6C2183E3. Can you determine why this instruction won't be taken? Provide the response in three sentences.

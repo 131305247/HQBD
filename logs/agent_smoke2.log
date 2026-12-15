@@ -1,0 +1,49 @@
+hqbd_cvdp_agentic: 1 samples (CVDP v1.1.0 agentic code generation (OSS simulator))
+
+---------------------------------------------------------                       
+hqbd_cvdp_agentic (1 sample): anthropic/deepseek-v4.1-flash                     
+max_connections: 8, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_cvdp_agentic                 
+---------------------------------------------------------                       
+                                                                                
+[12/13/26 15:35:32] WARNING  Sample error (id:                        run.py:650
+                             cvdp__hqbd_agentic_64b66b_codec_0001,              
+                             epoch: 1): {'error': {'code':                      
+                             'gateway_concurrency_limit', 'message':            
+                             'Concurrency limit exceeded for user,              
+                             please retry later', 'type':                       
+                             'rate_limit_error'}}). Sample will be              
+                             retried.                                           
+[12/13/26 15:36:57] WARNING  Sample error (id:                        run.py:650
+                             cvdp__hqbd_agentic_64b66b_codec_0001,              
+                             epoch: 1): {'error': {'code':                      
+                             'gateway_concurrency_limit', 'message':            
+                             'Concurrency limit exceeded for user,              
+                             please retry later', 'type':                       
+                             'rate_limit_error'}}). Sample will be              
+                             retried.                                           
+[12/13/26 15:37:43] WARNING  Sample error (id:                        run.py:650
+                             cvdp__hqbd_agentic_64b66b_codec_0001,              
+                             epoch: 1): {'error': {'code':                      
+                             'gateway_concurrency_limit', 'message':            
+                             'Concurrency limit exceeded for user,              
+                             please retry later', 'type':                       
+                             'rate_limit_error'}})                              
+Steps:   1/1 100% | Samples:   0/  1 | mean:  n/a | subprocesses:  0/256, docker:  0/ 1, anthropic:  0/ 8 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_cvdp_agentic (1 sample): anthropic/deepseek-v4.1-flash                     
+max_connections: 8, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_cvdp_agentic                 
+                                                                                
+total time:                    0:03:10                                          
+anthropic/deepseek-v4.1-flash  55,211 tokens [I: 52,956, CW: 0, CR: 0, O: 2,255,
+                             R: 1,274]                                          
+                                                                                
+WARNING: 1 of 1 samples (100%) had errors and were not scored.                  
+                                                                                
+Log:                                                                            
+logs/2026-12-13T15-34-32+08-00_hqbd-cvdp-agentic_DMWeLhqENHUshVpjow2sdR.eval    
+---------------------------------------------------------                       
+                                                                                
+hqbd_cvdp_agentic: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.2/logs/2026-12-13T15-34-32+08-00_hqbd-cvdp-agentic_DMWeLhqENHUshVpjow2sdR.eval

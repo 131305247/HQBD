@@ -1,0 +1,5 @@
+```
+if (shift_reg[11:8] >= 5) shift_reg[11:8] = shift_reg[11:8] + 3;
+if (shift_reg[15:12] >= 5) shift_reg[15:12] = shift_reg[15:12] + 3;
+if (shift_reg[19:16] >= 5) shift_reg[19:16] = shift_reg[19:16] + 3;
+```

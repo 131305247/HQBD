@@ -1,0 +1,23 @@
+{
+  "sample_id": "cvdp__hqbd_agentic_binary_search_tree_algorithms_0009",
+  "split": "cvdp_agentic",
+  "task": "hqbd_cvdp_agentic",
+  "models": {
+    "anthropic/deepseek-v4.1-flash": {
+      "input_tokens": 4193876,
+      "output_tokens": 102364,
+      "total_tokens": 19077936,
+      "input_tokens_cache_read": 14781696,
+      "input_tokens_cache_write": 0,
+      "reasoning_tokens": 54537
+    }
+  },
+  "totals": {
+    "input_tokens": 4193876,
+    "output_tokens": 102364,
+    "total_tokens": 19077936,
+    "input_tokens_cache_read": 14781696,
+    "input_tokens_cache_write": 0,
+    "reasoning_tokens": 54537
+  }
+}

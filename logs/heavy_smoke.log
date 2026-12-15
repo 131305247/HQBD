@@ -1,0 +1,25 @@
+hqbd_cvdp_heavy: 1 samples (CVDP v1.1.0 heavy agentic code generation)
+
+---------------------------------------------------------                       
+hqbd_cvdp_heavy (1 sample): anthropic/deepseek-v4.1-flash                       
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_cvdp_heavy                   
+---------------------------------------------------------                       
+                                                                                
+Steps:   1/1 100% | Samples:   1/  1 | mean:  n/a | subprocesses:  0/256, docker:  0/ 1, anthropic:  0/ 1 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_cvdp_heavy (1 sample): anthropic/deepseek-v4.1-flash                       
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_cvdp_heavy                   
+                                                                                
+total time:                    0:17:07                                          
+anthropic/deepseek-v4.1-flash  7,527,945 tokens [I: 3,101,225, CW: 0, CR:       
+                             4,368,128, O: 58,592, R: 29,601]                   
+harness_scorer                                                                  
+mean            0.000                                                           
+stderr          0.000                                                           
+Log: logs/2026-12-13T17-18-21+08-00_hqbd-cvdp-heavy_dW7zww6LtgbLskGiEkUsYo.eval 
+---------------------------------------------------------                       
+                                                                                
+hqbd_cvdp_heavy: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.2/logs/2026-12-13T17-18-21+08-00_hqbd-cvdp-heavy_dW7zww6LtgbLskGiEkUsYo.eval

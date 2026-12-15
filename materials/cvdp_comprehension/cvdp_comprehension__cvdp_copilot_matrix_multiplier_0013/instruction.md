@@ -1,0 +1,1 @@
+In the provided RTL code for the `matrix_multiplier` module, explain the latency of the output signal in terms of the three stages: multiplication, accumulation, and output. How does each stage contribute to the overall latency of `COL_A + 2` clock cycles? Provide the answer in 3 sentences.

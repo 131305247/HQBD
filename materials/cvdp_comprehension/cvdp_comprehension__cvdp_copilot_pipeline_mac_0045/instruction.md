@@ -1,0 +1,1 @@
+Explain in 6 sentences how the testbench ensures the correctness of results for a range of inputs, including sequential, randomized, and edge-case data, and what method is used to verify the expected result.

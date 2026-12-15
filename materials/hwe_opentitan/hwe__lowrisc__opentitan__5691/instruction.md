@@ -1,0 +1,15 @@
+## Description
+`tlul_adapter_sram` is the TileLink Uncached Lightweight (TL-UL) to SRAM bridge used by OpenTitan blocks such as OpenTitan Big Number Accelerator (OTBN) memories. Some of these memories store each 32-bit TL-UL data word together with per-word integrity bits in a wider physical SRAM word, for example a 39-bit word that contains 32 data bits plus 7 integrity bits. The adapter does not currently provide a usable word-level data-integrity passthrough mode for this kind of memory.
+
+## Expected Behavior
+For word-level accesses, `tlul_adapter_sram` should support a dedicated passthrough configuration for pre-existing SRAM data integrity. When that mode is enabled, the SRAM-side write-data, write-mask, and read-data interfaces must match the full physical SRAM word width, including the integrity bits, so a memory that stores a 32-bit TL-UL payload as a 39-bit physical word can be connected directly through the adapter.
+
+## Actual Behavior
+In the current implementation, the adapter's SRAM-side interface is effectively limited to the 32-bit payload width. As a result, a design that tries to place `tlul_adapter_sram` in front of an SRAM with stored word-level integrity cannot be instantiated or connected cleanly as a direct 39-bit SRAM-side interface.
+
+## Trigger Condition
+The problem appears when `tlul_adapter_sram` is used for word-level accesses and is connected to an SRAM whose physical word contains both the TL-UL payload and stored integrity bits, such as OTBN memories organized as 39-bit words.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

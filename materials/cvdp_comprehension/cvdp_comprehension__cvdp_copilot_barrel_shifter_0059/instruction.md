@@ -1,0 +1,1 @@
+Explain in three sentences how the `mask` signal complicates validation in the `barrel_shifter` testbench for `mode = 11` , what process has been followed by the testbench to verify its correctness, and why this validation is critical.  

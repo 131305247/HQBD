@@ -1,0 +1,5 @@
+In XiangShan's backend scheduler, the reservation station uses a fast-wakeup bypass path to forward writeback data to source operands. The bug is that this bypass path can treat a fast-wakeup match as usable even when the corresponding writeback data is not valid. If a reservation-station entry already holds a ready source value for a physical register and a later fast-wakeup event for that same register arrives while the writeback port is invalid, the stored ready operand can be overwritten with invalid or stale data, and the issued instruction then sees the wrong source value. The expected behavior is that fast wakeup must only bypass data when the associated writeback is valid; otherwise the reservation station must leave the existing ready source value unchanged.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

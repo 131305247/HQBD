@@ -1,0 +1,12 @@
+```verilog
+    binary_in = 4'b0101;
+    #10;
+    binary_in = 4'b0110;
+    #10;
+    binary_in = 4'b0111;
+    #10;
+    binary_in = 4'b1000;
+    #10;
+    binary_in = 4'b1001;
+    #10;
+```

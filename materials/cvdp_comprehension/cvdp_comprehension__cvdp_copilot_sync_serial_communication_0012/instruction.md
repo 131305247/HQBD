@@ -1,0 +1,1 @@
+Explain in 2 sentences, Why do we need `range_value` in the testbench `sync_serial_communication_tb` to control the data for synchronous serial communication?

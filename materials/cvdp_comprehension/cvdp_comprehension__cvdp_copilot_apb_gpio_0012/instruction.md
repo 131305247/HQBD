@@ -1,0 +1,1 @@
+Explain how the testbench verifies the correct interaction between the `apb_write` and `apb_read` tasks and the **Direction Control Register (0x1C)** in the `cvdp_copilot_apb_gpio` module. Focus on how the tasks validate the configuration and behavior of GPIO pins for both input and output directions. Provide your response in **four sentences**.

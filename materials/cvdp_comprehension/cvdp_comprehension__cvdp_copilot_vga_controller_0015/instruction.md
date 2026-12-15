@@ -1,0 +1,5 @@
+Could you explain in three sentences how the VGA Controller testbench `tb_vga_controller` verifies that the horizontal and vertical synchronization signals conform to 640 x 480 VGA specifications? 
+
+**VGA Timing Specification**
+
+The VGA timing standard defines the synchronization and display protocols for a resolution of 640 x 480 at a 25 MHz pixel clock. Horizontal timing starts with 640 active pixels displayed per line, followed by a front porch (16 clocks), a horizontal sync pulse (96 clocks, `hsync` LOW), and a back porch (48 clocks) before repeating. Vertically, 480 active lines are displayed with vsync HIGH, followed by a front porch (10 lines), a vertical sync pulse (2 lines, `vsync` LOW), and a back porch (33 lines). Red, green, and blue intensities are encoded into 8-bit values for DAC conversion during active display periods. DACs required for each color are not provided as part of the module.

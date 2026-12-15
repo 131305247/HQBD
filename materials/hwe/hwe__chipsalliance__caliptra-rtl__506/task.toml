@@ -1,0 +1,26 @@
+schema_version = "1.4"
+
+[task]
+name = "hqbd/hwe__chipsalliance__caliptra-rtl__506"
+
+[metadata]
+hqbd_id = "hqbd_hwe_caliptra_rtl_506"
+source = "HWE-bench"
+instance_id = "chipsalliance/caliptra-rtl:pr-506"
+base_sha = "e1d0156d6ba8018ecd96c960d48f3ea5715e5472"
+
+[environment]
+docker_image = "ghcr.io/pku-liang/chipsalliance_m_caliptra-rtl:pr-506"
+workdir = "/home/caliptra-rtl"
+network_mode = "public"
+cpus = 4
+memory_mb = 16384
+build_timeout_sec = 600
+
+[agent]
+timeout_sec = 21600
+network_mode = "public"
+
+[verifier]
+timeout_sec = 3600
+network_mode = "public"

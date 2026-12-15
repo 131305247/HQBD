@@ -1,0 +1,1 @@
+Explain in two sentences, why multiplying the accumulated binary value by 10 before adding each BCD digit in the RTL implementation of the BCD-to-binary conversion process.

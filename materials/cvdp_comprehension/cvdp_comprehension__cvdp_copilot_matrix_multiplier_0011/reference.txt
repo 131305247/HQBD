@@ -1,0 +1,1 @@
+`valid_out_reg` acts as a shift register to delay `valid_in`, synchronizing it with the multi-cycle computation stages so the `valid_out` is asserted precisely after `COL_A+2` clock cycles.

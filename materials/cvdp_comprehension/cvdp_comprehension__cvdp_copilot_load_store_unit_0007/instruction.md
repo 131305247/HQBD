@@ -1,0 +1,6 @@
+An address is considered misaligned if it is not divisible by the size of the data access type (Byte, Halfword, Word) in bytes. From the given `load_store_unit` module, identify the block of RTL code where misaligned halfword accesses are **detected** and  **discarded** as described below. Provide the response in only 3 code blocks for the following 3 steps with code lines that handle signal assignments and conditional statements directly related to the halfword access scenario as described below. Exclude all procedural block declarations, unrelated logic, and surrounding code.
+
+Description:
+- The design checks the input to identify the data type.
+- If the data type is a halfword access, the design checks if the effective address is divisible by the size of the data access in bytes and considers it to be misaligned if the least significant bits (LSBs) of the address are `0x1` or `0x3`. 
+- If a misaligned address is detected, the design discards the request and updates a signal to indicate that a data memory request should not be initiated.

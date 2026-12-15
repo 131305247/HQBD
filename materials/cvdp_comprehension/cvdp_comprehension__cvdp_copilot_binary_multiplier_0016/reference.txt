@@ -1,0 +1,2 @@
+The binary_multiplier module has a latency of WIDTH + 2 cycles because it first latches the inputs when valid_in is asserted taking one cycle, then iterates over WIDTH cycles to generate and sum each partial product through shift-add operations, and finally assigns the computed sum to Product and asserts valid_out in an additional cycle.
+

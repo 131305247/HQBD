@@ -1,0 +1,2 @@
+Each partial product is calculated by shifting B left by i bits when A[i] is 1. The largest shift occurs when i = WIDTH - 1, resulting in a value that occupies up to 2 * WIDTH - 1 bits. By defining partial_products as 2 * WIDTH bits wide, the design ensures that no data is lost during the shift operations, preventing overflow in each partial product.
+    

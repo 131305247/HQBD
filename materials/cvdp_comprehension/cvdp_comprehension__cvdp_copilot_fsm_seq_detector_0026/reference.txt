@@ -1,0 +1,9 @@
+##### **4.3 Reference Sequence Detector Logic Using Shift Register**
+- The reference logic uses a shift register to store the last `Length` bits of the input sequence. This shift register is updated on every clock cycle by shifting in the current input bit and discarding the oldest bit.
+- The shift register ensures that the reference logic always has the most recent `Length` bits of the input sequence, which are then compared with the informed sequence.
+
+##### **9.1 Reference Sequence Detection pulse**
+- For each test case, the expected output is calculated based on the reference sequence detection logic. The logic works as follows:
+  - The reference logic compares the contents of the shift register with the informed sequence.
+  - If a match is found, the reference logic asserts a signal indicating that the sequence has been detected.
+

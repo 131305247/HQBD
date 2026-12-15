@@ -1,0 +1,23 @@
+{
+  "sample_id": "cvdp_nonagentic__cvdp_copilot_huffman_0001",
+  "split": "cvdp_nonagentic",
+  "task": "hqbd_cvdp_nonagentic",
+  "models": {
+    "anthropic/deepseek-v4.1-flash": {
+      "input_tokens": 1151,
+      "output_tokens": 30508,
+      "total_tokens": 31659,
+      "input_tokens_cache_read": 0,
+      "input_tokens_cache_write": 0,
+      "reasoning_tokens": 25896
+    }
+  },
+  "totals": {
+    "input_tokens": 1151,
+    "output_tokens": 30508,
+    "total_tokens": 31659,
+    "input_tokens_cache_read": 0,
+    "input_tokens_cache_write": 0,
+    "reasoning_tokens": 25896
+  }
+}

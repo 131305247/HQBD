@@ -1,0 +1,7 @@
+services:
+  default:
+    image: ghcr.io/pku-liang/openxiangshan_m_xiangshan:pr-2351
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: none
+    working_dir: /home/xiangshan

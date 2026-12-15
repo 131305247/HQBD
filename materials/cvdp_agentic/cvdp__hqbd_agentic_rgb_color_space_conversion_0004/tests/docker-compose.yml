@@ -1,0 +1,7 @@
+services:
+  direct:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir
+    env_file: ./src/.env
+    command: >-
+      pytest -o cache_dir=/code/rundir/.cache /src/test_runner.py -v -s

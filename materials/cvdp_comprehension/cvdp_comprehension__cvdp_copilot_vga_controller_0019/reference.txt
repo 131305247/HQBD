@@ -1,0 +1,6 @@
+```verilog
+h_in_active_region <= (cycle_count < h_active_pixels);
+h_in_front_porch   <= (cycle_count >= h_active_pixels) && (cycle_count < h_active_pixels + h_front_porch_cycles);
+h_in_sync_pulse    <= (cycle_count >= h_active_pixels + h_front_porch_cycles) && (cycle_count < h_active_pixels + h_front_porch_cycles + hsync_cycles);
+h_in_back_porch    <= (cycle_count >= h_active_pixels + h_front_porch_cycles + hsync_cycles) && (cycle_count < h_active_pixels + h_front_porch_cycles + hsync_cycles + h_back_porch_cycles);
+```

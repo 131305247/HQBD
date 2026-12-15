@@ -1,0 +1,23 @@
+{
+  "sample_id": "hwe__lowrisc__ibex__1735",
+  "split": "hwe",
+  "task": "hqbd_hwe",
+  "models": {
+    "anthropic/deepseek-v4.1-flash": {
+      "input_tokens": 4736546,
+      "output_tokens": 78213,
+      "total_tokens": 28903207,
+      "input_tokens_cache_read": 24088448,
+      "input_tokens_cache_write": 0,
+      "reasoning_tokens": 52257
+    }
+  },
+  "totals": {
+    "input_tokens": 4736546,
+    "output_tokens": 78213,
+    "total_tokens": 28903207,
+    "input_tokens_cache_read": 24088448,
+    "input_tokens_cache_write": 0,
+    "reasoning_tokens": 52257
+  }
+}

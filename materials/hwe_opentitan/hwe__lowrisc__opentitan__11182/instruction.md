@@ -1,0 +1,9 @@
+OpenTitan's clock manager (`clkmgr`) can select the wrong divider setting for IO-derived clocks after a software-requested switch to an external clock. The affected logic is the external-clock bypass path for the IO clock, including the interface between `clkmgr` and the Analog Sensor Top (AST) clock source block that determines whether the external IO clock is running at nominal speed or in the low-speed 48 MHz mode.
+
+When software enables the external clock in a life cycle state where this feature is allowed, such as the Return Merchandise Authorization (RMA) state, and requests the low-speed external IO clock, `clkmgr` must step down the internal IO dividers so that downstream clocks such as `clk_io_div2` and `clk_io_div4` stay at the same nominal frequencies they have in internal-clock mode. After the switch completes, IO-clocked peripherals must still observe the expected peripheral clock. In particular, UART communication after the switch must still be able to complete normal transmit and receive traffic at the configured baud rate.
+
+Instead, the existing bypass logic can decide the divider step-down without reliably knowing whether the external IO clock is actually 48 MHz or nominal speed. This can leave the IO and peripheral clock tree in the wrong divide-by-2 versus divide-by-4 state after the external-clock switch. The bug is exposed in full-chip operation when software switches to the low-speed external clock and then continues to use an IO-clocked peripheral such as UART, which can fail because the peripheral clock no longer matches the expected frequency.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

@@ -1,0 +1,5 @@
+Observed behavior: in the LoadUnit, a load may still be treated as an uncache or MMIO access after address translation has already reported a load page fault, because the generated address is still used for PMP/PMA memory checks. That can trigger uncache-side control responses such as a cache kill even though the load is already faulting. Expected behavior: if translation reports a load page fault, the operation should be handled only as a page-faulting load; it must not also be classified as uncache/MMIO or produce cache-kill behavior based on the generated address. Affected function: the LoadUnit logic that decides uncache/MMIO handling from the translated address and PMP/PMA results. Trigger condition: a load gets a translation page fault while the generated address would otherwise fall into MMIO or other uncache space.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

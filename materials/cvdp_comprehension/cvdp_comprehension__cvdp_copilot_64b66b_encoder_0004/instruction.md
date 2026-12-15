@@ -1,0 +1,1 @@
+Explain in 3 sentences, If `encoder_control_in` changes from **8'b00000000** to **8'b00000001** during operation, what immediate effect does this have on the values of `sync_word` and `encoded_data`?

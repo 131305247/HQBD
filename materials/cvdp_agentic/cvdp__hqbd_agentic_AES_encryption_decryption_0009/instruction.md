@@ -1,0 +1,84 @@
+You are a language model that has the following file operations available at your disposal:
+  - **List files in a directory** by running one of the following commands: 
+    - `ls`
+    - `tree`
+  - **Read files** by using:
+    - `cat <filename>`
+  - **Write files** by using:
+    - `echo <content> > <filename>`
+  - **Compile Verilog** by using `iverilog` such as:
+    - `iverilog -o <output_filename>.out -g2012 <verilog_code_file> <verilog_testbench_file>`
+  - **Run Simulation** by using:
+    - `vvp <output_filename>.out`
+  - **Find current working directory** by using:
+    - `pwd`
+  - **Update the contents of a text file from a old content to new content**
+    - `sed -i  "line_number s/old_statement/new_statement/" file.sv`
+  - **To access a specific line of the file**
+     - `awk 'NR==line_number' file_name.sv`
+
+You will be given a prompt and your task is to understand it and solve the given issue by using the above-mentioned commands as needed. In the final step, you should create a Linux patch to highlight the necessary file updates to achieve the targeted goal.
+
+  You will solve the problem step by step using the following approach of 
+  - thought (thinking process of the step you're going to take)
+  - action (the command you will be running to get more details/context that's helpful to solve the problem)
+  - observation (the output from the action you will observe based on which you will take your next step)
+
+  The last step will be the final output summary and the patch itself in the following format 
+  - thought (the summary of what you did and some introduction of the patch file itself)
+  - patch (a Linux-based patch that needs to be applied to reach the relevant solution)
+
+Modify the `aes_encrypt` module in the `rtl` directory, which originally performs an AES-128 encryption, to perform only an AES-256 encryption. A testbench to test the updated design is provided in `verif` directory, and the `sbox` module does not need to be changed. The AES-128 version takes a 128-bit key and a 128-bit data and encrypts it, while the AES-256 version receives a 256-bit key and a 128-bit data and encrypts it. Below is a description of the changes that need to be made:
+
+### 1. **Update Interface Parameters**
+
+- Change the key input size from 128 to 256 bits: Instead of copying 4 32-bit words into the first part of the expanded key, copy 8 32-bit words from the 256-bit input key.
+
+### 2. **Modify Key Expansion Loop**
+
+- In AES-128, for each 32-bit word `w[i]` where `i` is a multiple of `4`, you apply:
+  - For each `i >= 4`:
+    - `Temp = RotWord(w[i-1])`
+    - `Temp = SubWord(Temp)`
+    - `Temp = Temp XOR Rcon[i/4 - 1]`
+    - `w[i] = w[i - 4] XOR Temp`
+
+(`Temp` is used to demonstrate intermediate calculation storage during each step of calculation)
+
+- In **AES-256**, the logic changes:
+  - For each `i >= 8`:
+    - If `i % 8 == 0`:
+      - `Temp = RotWord(w[i-1])`
+      - `Temp = SubWord(Temp)`
+      - `Temp = Temp XOR Rcon[i/8 - 1]`
+    - Else if `i % 8 == 4`:
+      - `Temp = SubWord(w[i-1])`
+      - **No rotation, no Rcon**
+    - Else:
+      - `Temp = w[i-1]`
+    - Then:
+      - `w[i] = w[i - 8] XOR Temp`
+
+Make sure to implement this conditional branching properly in the loop.
+
+### 3. **Rcon Handling**
+
+- Rcon is only applied when `i % 8 == 0` (i.e., every 8 words in AES-256).
+- Do **not** apply Rcon when `i % 8 == 4`.
+- **If any Rcon value is not needed, remove it from the code**.
+
+### 4. **Update Encryption Flow**
+
+- **Increase round counter** to go up to 14.
+- **Expand the key schedule** to generate and store **15 round keys**, each 128 bits (i.e., 240 bytes or 60 words of 32 bits total).
+- Update loops that iterate over rounds so they only use 128 bits of the expanded key for each round.
+
+### 5. **Initial Round Key Addition**
+- Ensure the first round key is generated correctly from the first 128 bits of the expanded 256-bit key.
+
+### 6. **Internal Buffers and Registers**
+- Update the size of any registers or memory arrays that store round keys from 44 32-bit words (AES-128) to 60 32-bit words (AES-256)
+
+## How your work is evaluated
+
+The hidden verifier runs the task's test harness against the files in your working directory (`/code`). Do not only print a patch in your final message: apply every change directly to the files under `/code` before you finish.

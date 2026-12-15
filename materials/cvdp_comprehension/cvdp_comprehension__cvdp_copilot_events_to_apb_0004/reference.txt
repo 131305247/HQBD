@@ -1,0 +1,7 @@
+```
+            ACCESS: begin
+                if (apb_pready_i || count == 15) begin
+                    next_state = IDLE;
+                end
+            end
+```

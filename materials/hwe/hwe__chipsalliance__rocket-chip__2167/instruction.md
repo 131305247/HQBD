@@ -1,0 +1,5 @@
+In Rocket Chip's JTAG TAP controller, asserting `jtag_reset` does not immediately clear the TDO output state once TDO has already been latched active during a scan shift. After the TAP enters a shift state and starts driving TDO, an asynchronous reset can leave the pin continuing to drive the previously latched value until a later TCK transition. The expected behavior is that `jtag_reset` immediately forces TDO inactive and floating, with no stale output value or output-enable left asserted, without waiting for another JTAG clock edge. The affected logic is the JTAG TAP controller's handling of the TDO output and its output-enable during reset. The trigger condition is asserting asynchronous `jtag_reset` after TDO has become active in a shift operation.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

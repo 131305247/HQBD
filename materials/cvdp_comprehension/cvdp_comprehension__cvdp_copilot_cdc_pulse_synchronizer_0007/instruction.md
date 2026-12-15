@@ -1,0 +1,1 @@
+Explain in three sentences, Why the toggle flop logic in the `cdc_pulse_synchronizer` module is needed for pulse synchronization?

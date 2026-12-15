@@ -1,0 +1,1 @@
+Explain in 2 sentences, what occurs within the csr_apb_interface module when a write operation is attempted on the ISR_REG (Interrupt Status Register). Specifically, details how the module detects this write attempt to a write-protected register and what actions it takes in response.

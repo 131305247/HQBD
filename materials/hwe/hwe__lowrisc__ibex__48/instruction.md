@@ -1,0 +1,5 @@
+The Ibex compressed instruction decoder mishandles a RISC-V compressed (RVC) HINT encoding. When the core decodes the 16-bit instruction `0x9056`, which is a legal compressed HINT that corresponds to `add x0, x0, s5`, it currently reports the instruction as an illegal `C.EBREAK` instead. The affected functionality is compressed-instruction decoding in the Ibex core. The bug is triggered by a compressed `C.ADD`-family HINT encoding in which the destination register field is `x0` while the second source register field is non-zero, as in `0x9056`. In that case, the decoder must treat the instruction as a valid compressed HINT, expand it to the corresponding 32-bit `add x0, x0, s5` form, mark it as compressed, and must not raise an illegal-instruction exception.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

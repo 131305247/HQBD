@@ -1,0 +1,1 @@
+Explain in 2 sentences how the binary_multiplier module leads to the correct final multiplication result for inputs A and B by replicating the process of multiplication.

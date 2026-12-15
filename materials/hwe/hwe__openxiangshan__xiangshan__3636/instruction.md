@@ -1,0 +1,5 @@
+Observed behavior: XiangShan's frontend branch predictor computes a target for each prediction stage. In S3, `fallThroughErr` means the prediction entry's recorded fall-through location is invalid for the current fetch block, but an S3 entry that still reports a hit/taken prediction can continue to return its normal predicted target. Expected behavior: in S3, `fallThroughErr` must force target selection to use the next sequential fetch-block address derived from the current fetch PC, not the predicted target from the entry. This rule is specific to S3; earlier stages should keep their normal target selection. Affected function: frontend BPU S3 target selection in the branch prediction response / target generation path. Trigger condition: an S3 prediction entry simultaneously indicates a valid hit/taken prediction and asserts `fallThroughErr`.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

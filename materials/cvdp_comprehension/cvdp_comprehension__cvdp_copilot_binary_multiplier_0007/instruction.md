@@ -1,0 +1,1 @@
+In the binary_multiplier module, how does the choice of bit-width for partial_products ensure that all shifted values of B are handled correctly, especially for the maximum possible shift, without risking overflow? Provide the answer in 3 sentences.

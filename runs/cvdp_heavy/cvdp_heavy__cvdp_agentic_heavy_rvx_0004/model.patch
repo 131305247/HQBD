@@ -1,0 +1,384 @@
+diff -ruN '--exclude=rundir' '--exclude=.cache' /opt/hqbd/base/hardware/rvx.v ./hardware/rvx.v
+--- /opt/hqbd/base/hardware/rvx.v	1970-01-01 00:00:00.000000000 +0000
++++ ./hardware/rvx.v	2026-12-13 09:38:00.411550080 +0000
+@@ -0,0 +1,380 @@
++// ----------------------------------------------------------------------------
++// Copyright (c) 2020-2025 RVX contributors
++//
++// This work is licensed under the MIT License, see LICENSE file for details.
++// SPDX-License-Identifier: MIT
++// ----------------------------------------------------------------------------
++
++module rvx #(
++
++  // Memory address of the first instruction to be executed
++  parameter [31:0] BOOT_ADDRESS      = 32'h0000_0000,
++
++  // Frequency (in Hertz) of the clk input
++  parameter        CLOCK_FREQUENCY   = 50000000,
++
++  // UART baud rate (in bauds per second)
++  parameter        UART_BAUD_RATE    = 9600,
++
++  // Memory size in bytes
++  parameter        MEMORY_SIZE       = 8192,
++
++  // File with program and data
++  parameter        MEMORY_INIT_FILE  = "",
++
++  // Number of general-purpose I/O pins
++  parameter        GPIO_WIDTH        = 16,
++
++  // Number of chip-select lines for the SPI controller
++  parameter        SPI_NUM_CHIP_SELECT = 4
++
++  ) (
++
++  // Global signals
++
++  input   wire          clk,
++  input   wire          rst,
++
++  // UART signals
++
++  input   wire          uart_rx,
++  output  wire          uart_tx,
++
++  // SPI signals
++
++  output  wire          spi_sck,
++  output  wire          spi_mosi,
++  input   wire          spi_miso,
++  output  wire  [3:0]   spi_cs,
++
++  // General-purpose I/O signals
++
++  inout   wire  [15:0]  gpio_io,
++
++  // Timer interrupt
++
++  output  wire          irq_timer
++
++  );
++
++  // Number of devices connected to the system bus
++  localparam NUM_DEVICES             = 5;
++
++  // Device indices in the bus vectors
++  localparam DEVICE_RAM              = 0;
++  localparam DEVICE_UART             = 1;
++  localparam DEVICE_MTIMER           = 2;
++  localparam DEVICE_GPIO             = 3;
++  localparam DEVICE_SPI              = 4;
++
++  // Memory map
++  localparam [31:0] RAM_START_ADDRESS    = 32'h0000_0000;
++  localparam [31:0] UART_START_ADDRESS   = 32'h1000_0000;
++  localparam [31:0] MTIMER_START_ADDRESS = 32'h1000_0100;
++  localparam [31:0] GPIO_START_ADDRESS   = 32'h1000_0200;
++  localparam [31:0] SPI_START_ADDRESS    = 32'h1000_0300;
++
++  localparam [31:0] RAM_REGION_SIZE         = MEMORY_SIZE;
++  localparam [31:0] PERIPHERAL_REGION_SIZE = 32'h0000_0100;
++
++  // Core interface signals
++
++  wire [31:0] core_rw_address;
++  wire [31:0] core_read_data;
++  wire        core_read_request;
++  wire        core_read_response;
++  wire [31:0] core_write_data;
++  wire [3:0 ] core_write_strobe;
++  wire        core_write_request;
++  wire        core_write_response;
++  wire        core_irq_external_response;
++
++  // Interrupt acknowledge outputs left unused by this SoC
++  /* verilator lint_off UNUSEDSIGNAL */
++  wire        core_irq_timer_response;
++  wire        core_irq_software_response;
++  wire [15:0] core_irq_fast_response;
++  /* verilator lint_on UNUSEDSIGNAL */
++
++  // Bus device interface signals
++
++  wire [31:0]                 device_rw_address;
++  wire [NUM_DEVICES*32-1:0]   device_read_data;
++  wire [NUM_DEVICES-1:0]      device_read_request;
++  wire [NUM_DEVICES-1:0]      device_read_response;
++  wire [31:0]                 device_write_data;
++  wire [3:0 ]                 device_write_strobe;
++  wire [NUM_DEVICES-1:0]      device_write_request;
++  wire [NUM_DEVICES-1:0]      device_write_response;
++
++  // Peripheral interface signals
++
++  wire [31:0] ram_read_data;
++  wire        ram_read_response;
++  wire        ram_write_response;
++
++  wire [31:0] uart_read_data;
++  wire        uart_read_response;
++  wire        uart_write_response;
++  wire        uart_irq;
++
++  wire [31:0] mtimer_read_data;
++  wire        mtimer_read_response;
++  wire        mtimer_write_response;
++  wire        mtimer_irq;
++
++  wire [31:0] gpio_read_data;
++  wire        gpio_read_response;
++  wire        gpio_write_response;
++  wire [GPIO_WIDTH-1:0] gpio_input;
++  wire [GPIO_WIDTH-1:0] gpio_oe;
++  wire [GPIO_WIDTH-1:0] gpio_output;
++
++  wire [31:0] spi_read_data;
++  wire        spi_read_response;
++  wire        spi_write_response;
++  wire [SPI_NUM_CHIP_SELECT-1:0] spi_cs_internal;
++
++  // Bus response vectors (device 0 occupies the least significant slice)
++
++  assign device_read_data =
++    {spi_read_data, gpio_read_data, mtimer_read_data, uart_read_data, ram_read_data};
++
++  assign device_read_response =
++    {spi_read_response, gpio_read_response, mtimer_read_response,
++     uart_read_response, ram_read_response};
++
++  assign device_write_response =
++    {spi_write_response, gpio_write_response, mtimer_write_response,
++     uart_write_response, ram_write_response};
++
++  // Device address decoding parameters
++
++  wire [NUM_DEVICES*32-1:0] device_start_address =
++    {SPI_START_ADDRESS, GPIO_START_ADDRESS, MTIMER_START_ADDRESS,
++     UART_START_ADDRESS, RAM_START_ADDRESS};
++
++  wire [NUM_DEVICES*32-1:0] device_region_size =
++    {PERIPHERAL_REGION_SIZE, PERIPHERAL_REGION_SIZE, PERIPHERAL_REGION_SIZE,
++     PERIPHERAL_REGION_SIZE, RAM_REGION_SIZE};
++
++  // Processor core
++
++  rvx_core #(
++
++    .BOOT_ADDRESS             (BOOT_ADDRESS             )
++
++  ) rvx_core_instance (
++
++    .clock                    (clk                      ),
++    .reset                    (rst                      ),
++    .halt                     (1'b0                     ),
++
++    .rw_address               (core_rw_address          ),
++    .read_data                (core_read_data           ),
++    .read_request             (core_read_request        ),
++    .read_response            (core_read_response       ),
++    .write_data               (core_write_data          ),
++    .write_strobe             (core_write_strobe        ),
++    .write_request            (core_write_request       ),
++    .write_response           (core_write_response      ),
++
++    .irq_external             (uart_irq                 ),
++    .irq_external_response    (core_irq_external_response),
++    .irq_timer                (mtimer_irq               ),
++    .irq_timer_response       (core_irq_timer_response    ),
++    .irq_software             (1'b0                     ),
++    .irq_software_response    (core_irq_software_response ),
++    .irq_fast                 (16'b0                    ),
++    .irq_fast_response        (core_irq_fast_response    ),
++
++    .real_time_clock          (64'b0                    )
++
++  );
++
++  // System bus
++
++  rvx_bus #(
++
++    .NUM_DEVICES              (NUM_DEVICES              )
++
++  ) rvx_bus_instance (
++
++    .clock                    (clk                      ),
++    .reset                    (rst                      ),
++
++    .manager_rw_address       (core_rw_address          ),
++    .manager_read_data        (core_read_data           ),
++    .manager_read_request     (core_read_request        ),
++    .manager_read_response    (core_read_response       ),
++    .manager_write_data       (core_write_data          ),
++    .manager_write_strobe     (core_write_strobe        ),
++    .manager_write_request    (core_write_request       ),
++    .manager_write_response   (core_write_response      ),
++
++    .device_rw_address        (device_rw_address        ),
++    .device_read_data         (device_read_data         ),
++    .device_read_request      (device_read_request      ),
++    .device_read_response     (device_read_response     ),
++    .device_write_data        (device_write_data        ),
++    .device_write_strobe      (device_write_strobe      ),
++    .device_write_request     (device_write_request     ),
++    .device_write_response    (device_write_response    ),
++
++    .device_start_address     (device_start_address     ),
++    .device_region_size       (device_region_size       )
++
++  );
++
++  // RAM
++
++  rvx_ram #(
++
++    .MEMORY_SIZE              (MEMORY_SIZE              ),
++    .MEMORY_INIT_FILE         (MEMORY_INIT_FILE         )
++
++  ) rvx_ram_instance (
++
++    .clock                    (clk                      ),
++    .reset                    (rst                      ),
++
++    .rw_address               (device_rw_address        ),
++    .read_data                (ram_read_data            ),
++    .read_request             (device_read_request[DEVICE_RAM]),
++    .read_response            (ram_read_response        ),
++    .write_data               (device_write_data        ),
++    .write_strobe             (device_write_strobe      ),
++    .write_request            (device_write_request[DEVICE_RAM]),
++    .write_response           (ram_write_response       )
++
++  );
++
++  // UART
++
++  rvx_uart #(
++
++    .CLOCK_FREQUENCY          (CLOCK_FREQUENCY          ),
++    .UART_BAUD_RATE           (UART_BAUD_RATE           )
++
++  ) rvx_uart_instance (
++
++    .clock                    (clk                      ),
++    .reset                    (rst                      ),
++
++    .rw_address               (device_rw_address[4:0]   ),
++    .read_data                (uart_read_data           ),
++    .read_request             (device_read_request[DEVICE_UART]),
++    .read_response            (uart_read_response       ),
++    .write_data               (device_write_data[7:0]   ),
++    .write_request            (device_write_request[DEVICE_UART]),
++    .write_response           (uart_write_response      ),
++
++    .uart_rx                  (uart_rx                  ),
++    .uart_tx                  (uart_tx                  ),
++
++    .uart_irq                 (uart_irq                 ),
++    .uart_irq_response        (core_irq_external_response)
++
++  );
++
++  // Machine timer
++
++  rvx_mtimer rvx_mtimer_instance (
++
++    .clock                    (clk                      ),
++    .reset                    (rst                      ),
++
++    .rw_address               (device_rw_address[4:0]   ),
++    .read_data                (mtimer_read_data         ),
++    .read_request             (device_read_request[DEVICE_MTIMER]),
++    .read_response            (mtimer_read_response     ),
++    .write_data               (device_write_data        ),
++    .write_strobe             (device_write_strobe      ),
++    .write_request            (device_write_request[DEVICE_MTIMER]),
++    .write_response           (mtimer_write_response    ),
++
++    .irq                      (mtimer_irq               )
++
++  );
++
++  assign irq_timer = mtimer_irq;
++
++  // General-purpose I/O
++
++  rvx_gpio #(
++
++    .GPIO_WIDTH               (GPIO_WIDTH               )
++
++  ) rvx_gpio_instance (
++
++    .clock                    (clk                      ),
++    .reset                    (rst                      ),
++
++    .rw_address               (device_rw_address[4:0]   ),
++    .read_data                (gpio_read_data           ),
++    .read_request             (device_read_request[DEVICE_GPIO]),
++    .read_response            (gpio_read_response       ),
++    .write_data               (device_write_data[GPIO_WIDTH-1:0]),
++    .write_strobe             (device_write_strobe      ),
++    .write_request            (device_write_request[DEVICE_GPIO]),
++    .write_response           (gpio_write_response      ),
++
++    .gpio_input               (gpio_input               ),
++    .gpio_oe                  (gpio_oe                  ),
++    .gpio_output              (gpio_output              )
++
++  );
++
++  genvar gpio_index;
++  generate
++    for (gpio_index = 0; gpio_index < 16; gpio_index = gpio_index + 1) begin : gpio_pin
++      if (gpio_index < GPIO_WIDTH) begin : gpio_used
++        assign gpio_io[gpio_index] =
++          gpio_oe[gpio_index] ? gpio_output[gpio_index] : 1'bz;
++      end else begin : gpio_unused
++        assign gpio_io[gpio_index] = 1'bz;
++      end
++    end
++  endgenerate
++
++  assign gpio_input = gpio_io[GPIO_WIDTH-1:0];
++
++  // SPI controller
++
++  rvx_spi #(
++
++    .SPI_NUM_CHIP_SELECT      (SPI_NUM_CHIP_SELECT      )
++
++  ) rvx_spi_instance (
++
++    .clock                    (clk                      ),
++    .reset                    (rst                      ),
++
++    .rw_address               (device_rw_address[4:0]   ),
++    .read_data                (spi_read_data            ),
++    .read_request             (device_read_request[DEVICE_SPI]),
++    .read_response            (spi_read_response        ),
++    .write_data               (device_write_data[7:0]   ),
++    .write_strobe             (device_write_strobe      ),
++    .write_request            (device_write_request[DEVICE_SPI]),
++    .write_response           (spi_write_response       ),
++
++    .sclk                     (spi_sck                  ),
++    .pico                     (spi_mosi                 ),
++    .poci                     (spi_miso                 ),
++    .cs                       (spi_cs_internal          )
++
++  );
++
++  genvar spi_cs_index;
++  generate
++    for (spi_cs_index = 0; spi_cs_index < 4; spi_cs_index = spi_cs_index + 1) begin : spi_cs_pin
++      if (spi_cs_index < SPI_NUM_CHIP_SELECT) begin : spi_cs_used
++        assign spi_cs[spi_cs_index] = spi_cs_internal[spi_cs_index];
++      end else begin : spi_cs_unused
++        assign spi_cs[spi_cs_index] = 1'b1;
++      end
++    end
++  endgenerate
++
++endmodule

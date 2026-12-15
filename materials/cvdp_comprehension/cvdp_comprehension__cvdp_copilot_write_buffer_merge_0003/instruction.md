@@ -1,0 +1,1 @@
+Explain in two sentences what role the merged_data signal plays in the write_buffer_merge module, and how it's modified with each incoming write.

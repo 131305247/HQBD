@@ -1,0 +1,1 @@
+For a `Binary_to_bcd` module with `INPUT_WIDTH` set to 8 and `BCD_DIGITS` set to 3, a binary input of 255 (decimal) is fed into `binary_in`. Estimate the number of shifts and adjustments performed by the module to generate the final `bcd_out`. Assume that adjustments are only performed when required. Provide the response in three sentences.

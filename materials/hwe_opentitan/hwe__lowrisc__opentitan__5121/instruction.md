@@ -1,0 +1,18 @@
+## Description
+Among the OpenTitan peripherals that are supposed to be connected to the EDN (Entropy Distribution Network), the Alert Handler IP is still modeled as if it receives entropy from a dedicated local input. This leaves the block's external interface inconsistent with an EDN-connected peripheral.
+
+## Expected Behavior
+The Alert Handler IP must expose the standard EDN consumer interface used by OpenTitan peripherals: entropy must be obtained through an EDN request/response connection, together with the EDN-related clock and reset inputs required by that interface. A standalone build or integration that instantiates Alert Handler as an EDN consumer must compile without requiring a separate local entropy input.
+
+## Actual Behavior
+The Alert Handler IP still exposes a separate local entropy input instead of the EDN consumer interface. As a result, environments that instantiate the block as an EDN-connected peripheral cannot connect the expected interface cleanly and fail to build.
+
+## Affected Component
+The affected component is the Alert Handler IP, specifically its entropy-consumer interface to the EDN.
+
+## Trigger Condition
+The bug is triggered when the Alert Handler is instantiated in a standalone build or integration environment that expects it to consume entropy from the EDN rather than from a dedicated local entropy signal.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

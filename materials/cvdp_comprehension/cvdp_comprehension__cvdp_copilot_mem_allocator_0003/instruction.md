@@ -1,0 +1,1 @@
+What is the expected behavior if both `release_en` and `acquire_en` signals are asserted simultaneously? Provide the answer in two sentences: one for the case when `release_addr` and `acquire_addr` are the same, and one for the case when they are different.

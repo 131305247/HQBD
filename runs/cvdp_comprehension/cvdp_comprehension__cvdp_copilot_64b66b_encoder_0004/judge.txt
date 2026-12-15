@@ -1,0 +1,1 @@
+{"score": 1.0, "reason": "The candidate correctly explains the mode switch, the registered timing, and that on the next clock edge sync_word becomes 2'b10 and encoded_data becomes 64'b0, with the resulting encoder_data_out value."}

@@ -1,0 +1,5 @@
+```verilog
+if (input_char >= "A" && input_char <= "Z") begin
+    output_char = ((input_char - "A" + key) % 26) + "A";
+end
+```

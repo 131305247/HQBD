@@ -1,0 +1,1 @@
+In the provided clock divider testbench, the delays between `sel` value changes are different for each `sel` value. Explain in 2 sentences why varying the delay for each `sel` value is necessary in this testbench.

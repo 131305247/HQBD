@@ -1,0 +1,1 @@
+ What happens if `POLY_TAP` is set to a value greater than `POLY_LENGTH`? Consider whether the design has any checks in place to handle this condition and explain the output status using reasoning based on the parameters. Provide the answer in 3 sentences.

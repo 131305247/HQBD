@@ -1,0 +1,1 @@
+The testbench uses a single clock signal (clk) for all three DUT instances. Considering that each DUT has unique configurations for DATA_WIDTH, SEQUENCE_LENGTH, start_val, and step_size, explain in 6 sentences how does the testbench ensure that race conditions or timing mismatches do not occur when monitoring out_val and done signals across multiple instances?

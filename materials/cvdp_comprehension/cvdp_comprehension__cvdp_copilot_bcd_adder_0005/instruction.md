@@ -1,0 +1,1 @@
+In the bcd_adder module, explain in three sentences how the 3 signals z1, z2, and binary_cout detect 3 specific result ranges by checking specific bits of binary_sum to ensure it stays within the BCD range.

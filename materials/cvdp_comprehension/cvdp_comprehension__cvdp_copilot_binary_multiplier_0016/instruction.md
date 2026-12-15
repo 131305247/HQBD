@@ -1,0 +1,1 @@
+Explain in 1 sentence why the `binary_multiplier` module takes  `WIDTH + 2` cycles to produce the result when `valid_in` is asserted. Provide the answer referring to each stage of operation that adds to the latency.

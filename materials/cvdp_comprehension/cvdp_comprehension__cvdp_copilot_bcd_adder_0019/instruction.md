@@ -1,0 +1,1 @@
+Explain in 3 sentences how the `tb_multi_digit_bcd_add_sub` ensures proper BCD representation when validating the subtraction of a non-zero value of B from A when A is zero, resulting in a negative intermediate value.

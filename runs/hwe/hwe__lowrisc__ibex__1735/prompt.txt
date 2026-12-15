@@ -1,0 +1,14 @@
+SYSTEM:
+You are an expert hardware engineer working inside a Linux sandbox. You have a bash tool and a text_editor tool. Inspect the repository, find the root cause, and make the minimal fix directly in the working tree. Read files before editing them. Do not only describe the fix: apply it. When the fix is in place, call the submit tool with a one-line summary.
+
+USER:
+Ibex can apply a Physical Memory Protection (PMP) update one instruction late. When software writes a PMP address or configuration CSR so that the next instruction address becomes non-executable, the core may still fetch that next instruction and let it execute instead of faulting immediately. The expected behavior is that the updated PMP permissions take effect for the very next instruction fetch: if the next program counter is now blocked for execution, that instruction must not execute and the core must raise an instruction access fault at that program counter. This bug affects PMP-based instruction-fetch permission checking, and it is triggered by a PMP CSR write immediately followed by a fetch from the newly blocked address.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.
+
+
+## Environment
+
+The repository is at `/home/ibex`; all bash commands start there. Use bash to read/search/run commands and text_editor to inspect and edit files. Work only inside the repository. When the fix is in place, call submit with a short summary.

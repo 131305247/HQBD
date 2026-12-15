@@ -1,0 +1,1 @@
+Describe using internal operations what happens in the dig_stopwatch module if the start_stop signal pauses the stopwatch midway through counting to the next second. Provide that answer in 4 sentences.

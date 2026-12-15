@@ -1,0 +1,21 @@
+# Gateway credentials — only configs/hqbd.local.yaml may hold the token.
+configs/*.local.yaml
+
+# Generated evaluation artifacts.
+logs/
+runs/
+__pycache__/
+*.pyc
+dist/
+*.tar.gz
+
+# Heavy build cache (5+ GB) is only needed while rebuilding the dataset.
+workspaces/heavy_cache/
+
+# Heavy base workspaces are ~3.5 GB (plus ~0.7 GB for the registered
+# commercial heavy tasks).  Publish them as a release asset or track them with
+# Git LFS rather than in a plain git commit.  The heavy split is not runnable
+# without workspaces/heavy_base/.
+# workspaces/heavy_base/
+# workspaces/heavy_base_eda/
+# workspaces/heavy/

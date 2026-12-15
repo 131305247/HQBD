@@ -1,0 +1,5 @@
+Ibex's load-store unit (LSU) does not correctly report data-side error responses as load or store faults. On the data memory interface, `data_rvalid_i` marks the response cycle and `data_err_i` marks that the response failed. When an outstanding data access receives a response with both signals asserted, the LSU currently does not raise the correct load-specific or store-specific error indication for that transaction. The expected behavior is concrete: on an errored response, a failed load must assert `load_err_o` while keeping `store_err_o` low, and a failed store must assert `store_err_o` while keeping `load_err_o` low. This affects LSU handling of data memory interface responses and is triggered whenever a previously accepted load or store request completes with `data_rvalid_i` and `data_err_i` asserted.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

@@ -1,0 +1,1 @@
+Identify the code block `piso_sipo_tb.sv` that implements the computation of `expected_parallel_out` and `expecetd_b2g_out` when the `SHIFT_RIGHT` is HIGH. Provide the response in a single code block.

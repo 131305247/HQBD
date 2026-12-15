@@ -1,0 +1,23 @@
+{
+  "sample_id": "cvdp_heavy__cvdp_agentic_heavy_rvx_0004",
+  "split": "cvdp_heavy",
+  "task": "hqbd_cvdp_heavy",
+  "models": {
+    "anthropic/deepseek-v4.1-flash": {
+      "input_tokens": 3101225,
+      "output_tokens": 58592,
+      "total_tokens": 7527945,
+      "input_tokens_cache_read": 4368128,
+      "input_tokens_cache_write": 0,
+      "reasoning_tokens": 29601
+    }
+  },
+  "totals": {
+    "input_tokens": 3101225,
+    "output_tokens": 58592,
+    "total_tokens": 7527945,
+    "input_tokens_cache_read": 4368128,
+    "input_tokens_cache_write": 0,
+    "reasoning_tokens": 29601
+  }
+}

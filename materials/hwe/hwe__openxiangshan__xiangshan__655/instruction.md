@@ -1,0 +1,5 @@
+Observed behavior: in the DCache load pipeline (`LoadPipe`), which returns L1 data-cache load results to the load/store unit (LSU), a load can hit in cache metadata but still fail to get its data-array read accepted when the data port is not ready. In that case, the response is not reliably treated as a replayable miss. Expected behavior: if a load has a metadata hit but the corresponding data-array read cannot proceed because the DCache data port is unavailable, `LoadPipe` must return a valid response with `miss` and `replay` asserted so the LSU retries the load. Affected function: DCache load-response handling in `LoadPipe` after metadata hit detection and before data is returned. Trigger condition: a load request matches valid cache metadata, but the data-array read port is unavailable in the next stage, such as during a read/write array conflict.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

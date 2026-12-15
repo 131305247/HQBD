@@ -1,0 +1,14 @@
+# Gateway configuration example.
+#
+# Copy this file to configs/hqbd.local.yaml and fill in the values.  The
+# ``.local.yaml`` file is gitignored and is the ONLY place the auth token may
+# live.  ``hqbd_inspect.runner`` loads the first agent entry, exports
+# ANTHROPIC_BASE_URL / ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN, and uses the
+# same model for the comprehension LLM judge.
+agents:
+  - name: default
+    # Model name as understood by the gateway (no provider prefix needed).
+    model_name: <gateway-model-name>
+    env:
+      ANTHROPIC_BASE_URL: <gateway-base-url>
+      ANTHROPIC_AUTH_TOKEN: <gateway-token>

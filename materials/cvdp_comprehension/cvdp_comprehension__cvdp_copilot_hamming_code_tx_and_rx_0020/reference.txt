@@ -1,0 +1,6 @@
+```
+    if (|parity) 
+    begin 
+      corrected_data[parity] = ~corrected_data[parity];
+    end
+```

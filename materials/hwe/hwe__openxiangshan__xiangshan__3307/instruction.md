@@ -1,0 +1,5 @@
+Observed behavior: in the frontend Fetch Target Queue (FTQ), the MMIO commit-read status can still report an entry as not committed when that entry contains multiple valid instructions and the backend reports commit for only the entry's last valid instruction. Expected behavior: once the last valid instruction in an FTQ entry has committed, the entry should be treated as committed even if the backend did not report commits for every instruction slot in that entry, and the MMIO commit-read status should report the entry as committed. Affected function: FTQ commit-status logic for frontend MMIO commit reads. Trigger condition: an FTQ entry has multiple valid instructions, and the backend commit report covers only the last valid instruction in that entry.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

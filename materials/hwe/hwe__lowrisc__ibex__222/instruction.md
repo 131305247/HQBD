@@ -1,0 +1,5 @@
+When a single-cycle instruction such as `addi` completes in Ibex and the next instruction fetch is stalled because the instruction-fetch grant signal (`instr_gnt_i`) stays low, the core can remain in the instruction-decode (ID) stage with the register-file write-enable signal (`regfile_we`) still asserted. During those stalled cycles, the destination register of the completed instruction may be written again even though no new instruction has arrived. The affected functionality is the ID-stage logic that determines when the current instruction has finished and whether register-file writes remain enabled while the instruction-fetch interface is stalled. Once the single-cycle instruction has committed its result, `regfile_we` must be deasserted on every cycle while the core waits for the next instruction-fetch grant, and the destination register must retain its committed value throughout that stall.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.

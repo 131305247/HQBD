@@ -1,0 +1,1 @@
+Explain in 2 sentences, what method has been used by the testbench to verify that the BCD digits remain within the range of 0 to 9 after each shift and adjustment operation?

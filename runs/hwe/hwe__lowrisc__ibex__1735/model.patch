@@ -1,0 +1,34 @@
+diff --git a/rtl/ibex_id_stage.sv b/rtl/ibex_id_stage.sv
+index a1c9c0f8..4d9a5571 100644
+--- a/rtl/ibex_id_stage.sv
++++ b/rtl/ibex_id_stage.sv
+@@ -283,6 +283,7 @@ module ibex_id_stage #(
+ 
+   // CSR control
+   logic        csr_pipe_flush;
++  logic        csr_pmp_write;
+ 
+   logic [31:0] alu_operand_a;
+   logic [31:0] alu_operand_b;
+@@ -504,8 +505,20 @@ module ibex_id_stage #(
+   /////////////////////////////////
+   // CSR-related pipline flushes //
+   /////////////////////////////////
++
++  // A write to a PMP CSR must take effect for the instruction immediately following it. That
++  // instruction may already have been fetched and have had its instruction fetch PMP check
++  // performed using the old PMP configuration, as the check happens in the cycle the instruction
++  // enters the ID stage which may be the same cycle the PMP CSR write commits. Flushing the
++  // pipeline re-fetches the instruction once the PMP CSRs have been updated, so the updated PMP
++  // configuration is applied to the very next instruction fetch.
++  assign csr_pmp_write = csr_op_en_o & (csr_op_o != CSR_OP_READ) &
++                         (instr_rdata_i[31:20] inside {[CSR_OFF_PMP_CFG:CSR_OFF_PMP_CFG + 12'h3],
++                                                       [CSR_OFF_PMP_ADDR:CSR_OFF_PMP_ADDR + 12'hF],
++                                                       CSR_MSECCFG});
++
+   always_comb begin : csr_pipeline_flushes
+-    csr_pipe_flush = 1'b0;
++    csr_pipe_flush = csr_pmp_write;
+ 
+     // A pipeline flush is needed to let the controller react after modifying certain CSRs:
+     // - When enabling interrupts, pending IRQs become visible to the controller only during

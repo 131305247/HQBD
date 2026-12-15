@@ -1,0 +1,1 @@
+Explain in three sentences why the `static_branch_predict` module determines whether a branch is taken based on the sign bit of the immediate offset, and how this approach influences the accuracy of branch prediction.

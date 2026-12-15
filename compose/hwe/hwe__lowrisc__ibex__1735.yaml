@@ -1,0 +1,8 @@
+services:
+  default:
+    image: hqbd/hwe-agent:pr-1735
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: none
+    working_dir: /home/ibex
+    x-local: true

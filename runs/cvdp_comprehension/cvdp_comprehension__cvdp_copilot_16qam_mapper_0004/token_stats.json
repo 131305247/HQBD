@@ -1,0 +1,23 @@
+{
+  "sample_id": "cvdp_comprehension__cvdp_copilot_16qam_mapper_0004",
+  "split": "cvdp_comprehension",
+  "task": "hqbd_cvdp_comprehension",
+  "models": {
+    "anthropic/deepseek-v4.1-flash": {
+      "input_tokens": 2925,
+      "output_tokens": 1243,
+      "total_tokens": 4168,
+      "input_tokens_cache_read": 0,
+      "input_tokens_cache_write": 0,
+      "reasoning_tokens": 446
+    }
+  },
+  "totals": {
+    "input_tokens": 2925,
+    "output_tokens": 1243,
+    "total_tokens": 4168,
+    "input_tokens_cache_read": 0,
+    "input_tokens_cache_write": 0,
+    "reasoning_tokens": 446
+  }
+}
