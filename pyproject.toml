@@ -4,12 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hqbd-inspect"
-version = "0.2.2"
-description = "HQBD v0.2.2: CVDP + HWE datasets integrated as Inspect AI tasks"
+version = "0.2.3"
+description = "HQBD v0.2.3: CVDP + HWE datasets integrated as Inspect AI tasks"
 requires-python = ">=3.11"
 dependencies = [
-    "inspect-ai==0.3.140",
-    "anthropic==0.69.0",
+    "inspect-ai==0.3.297",
+    "inspect-swe==0.3.5",
+    "anthropic>=2.0.0",
+    "openai>=3.4.0",
     "numpy<2.3",
     "PyYAML>=6",
 ]

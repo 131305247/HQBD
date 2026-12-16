@@ -1,4 +1,4 @@
-"""Inspect ``Task`` definitions for the v0.2.2 splits.
+"""Inspect ``Task`` definitions for the v0.2.3 splits.
 
 Splits that share one container image (CVDP agentic / non-agentic) use
 ``compose/cvdp.yaml``.  Non-agentic sets it at the Task level; agentic and
@@ -17,10 +17,9 @@ from inspect_ai.dataset import MemoryDataset, Sample
 from inspect_ai.util import SandboxEnvironmentSpec
 
 from . import paths
+from .agents import create_agent_solvers
 from .scorers import harness_scorer, rubric_scorer
 from .solvers import (
-    agent_loop,
-    agent_prompt,
     comprehension_solve,
     nonagent_solve,
     reset_workspace,
@@ -101,6 +100,8 @@ def build_task(
     *,
     limit: int | None = None,
     ids: list[str] | None = None,
+    agent: str = "hqbd",
+    agent_args: dict[str, Any] | None = None,
 ) -> Task:
     if split not in SPLIT_DESCRIPTIONS:
         raise ValueError(f"unknown split {split!r}; choose from {sorted(SPLIT_DESCRIPTIONS)}")
@@ -119,7 +120,7 @@ def build_task(
     common: dict[str, Any] = {
         "dataset": MemoryDataset(samples, name=f"hqbd_{split}"),
         "name": f"hqbd_{split}",
-        "version": "0.2.2",
+        "version": "0.2.3",
         "metadata": {
             "split": split,
             "description": SPLIT_DESCRIPTIONS[split],
@@ -127,6 +128,7 @@ def build_task(
             "task_type": records[0].get("task_type"),
             "toolchain": records[0].get("toolchain"),
             "runnable": True,
+            "agent": agent if execution == "agent" else None,
         },
         "fail_on_error": False,
         "continue_on_fail": True,
@@ -148,7 +150,7 @@ def build_task(
         )
 
     return Task(
-        solver=[reset_workspace(), agent_prompt(), agent_loop()],
+        solver=[reset_workspace(), *create_agent_solvers(agent, agent_args)],
         scorer=harness_scorer(),
         **common,
     )
@@ -159,6 +161,8 @@ def build_tasks(
     *,
     limit: int | None = None,
     ids: list[str] | None = None,
+    agent: str = "hqbd",
+    agent_args: dict[str, Any] | None = None,
 ) -> list[Task]:
     selected = list(splits) if splits is not None else list(paths.RUNNABLE_SPLITS)
     unknown = set(selected) - set(SPLIT_DESCRIPTIONS)
@@ -170,4 +174,13 @@ def build_tasks(
             "build_tasks() only executes runnable splits; pass the runnable "
             f"subset explicitly instead of {non_runnable}"
         )
-    return [build_task(split, limit=limit, ids=ids) for split in selected]
+    return [
+        build_task(
+            split,
+            limit=limit,
+            ids=ids,
+            agent=agent,
+            agent_args=agent_args,
+        )
+        for split in selected
+    ]

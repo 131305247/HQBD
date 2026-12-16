@@ -1,4 +1,4 @@
-"""Filesystem layout for v0.2.2.
+"""Filesystem layout for v0.2.3.
 
 The dataset is built once into ``data/`` and then driven entirely by JSONL.
 ``materials/`` holds the per-task task directory (environment + hidden tests)

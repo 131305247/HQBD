@@ -1,10 +1,16 @@
-# Gateway configuration example.
+# Gateway/model profile configuration example (v0.2.3).
 #
 # Copy this file to configs/hqbd.local.yaml and fill in the values.  The
-# ``.local.yaml`` file is gitignored and is the ONLY place the auth token may
-# live.  ``hqbd_inspect.runner`` loads the first agent entry, exports
-# ANTHROPIC_BASE_URL / ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN, and uses the
-# same model for the comprehension LLM judge.
+# ``.local.yaml`` file is gitignored and is the ONLY place credentials may
+# live.  Add more entries under ``agents:`` to switch model/API endpoints with
+# ``run_eval.py --profile NAME`` or
+# ``run_inspect.py --profile NAME eval ...``; override just the model name with
+# ``--model MODEL``.  The first entry is the default.
+#
+# A ``models:`` mapping (name -> settings) is also accepted instead of
+# ``agents:``.  Every key in ``env`` is exported to the environment; the
+# Anthropic gateway profile additionally sets ANTHROPIC_BASE_URL,
+# ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN.
 agents:
   - name: default
     # Model name as understood by the gateway (no provider prefix needed).
@@ -12,3 +18,7 @@ agents:
     env:
       ANTHROPIC_BASE_URL: <gateway-base-url>
       ANTHROPIC_AUTH_TOKEN: <gateway-token>
+  # - name: openai
+  #   model_name: openai/<model-name>
+  #   env:
+  #     OPENAI_API_KEY: <openai-key>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build the v0.2.2 datasets.
+"""Build the v0.2.3 datasets.
 
 All 1289 original tasks are registered in ``data/``.  Five splits (773 tasks)
 are runnable on the OSS image; four splits (516 tasks) keep their instructions,

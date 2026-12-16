@@ -1,0 +1,253 @@
+"""Agent registry for v0.2.3 using official Inspect / inspect-swe agents.
+
+Every built-in agent is assembled from official components:
+
+* ``hqbd``        — ``inspect_ai.agent.react()`` with bash + text_editor
+* ``claude-code`` — ``inspect_swe.claude_code()``
+* ``codex``       — ``inspect_swe.codex_cli()``
+* plus the remaining official ``inspect-swe`` coding agents
+
+The agent factory returns one or more Inspect ``Solver`` objects for the
+agentic splits.  Built-ins prepend :func:`hqbd_inspect.solvers.agent_prompt`
+and append :func:`hqbd_inspect.solvers.save_trajectory` around the official
+agent so HQBD keeps its prompt setup and artifact export.
+
+Third-party agents can be selected with an import spec without editing this
+package:
+
+    run_eval.py --agent mypkg.myagent:create_solver
+    run_eval.py --agent path/to/agent.py@create_solver --agent-arg timeout=3600
+
+The target is called as ``target(**agent_args)`` and may return a ``Solver``,
+an Inspect ``Agent`` (wrapped with ``as_solver``), or a list of either.
+"""
+
+from __future__ import annotations
+
+import importlib
+import importlib.util
+import re
+import sys
+from pathlib import Path
+from typing import Any, Callable
+
+from inspect_ai.agent import AgentSubmit, as_solver, is_agent, react
+from inspect_ai.solver import Solver
+from inspect_ai.tool import bash, text_editor
+
+from .solvers import agent_prompt, save_trajectory
+
+AgentFactory = Callable[..., Any]
+
+AGENT_DESCRIPTIONS: dict[str, str] = {
+    "hqbd": "official react() agent (bash + text_editor + submit, no budgets)",
+    "claude-code": "official inspect-swe claude_code() CLI agent",
+    "codex": "official inspect-swe codex_cli() CLI agent",
+    "gemini-cli": "official inspect-swe gemini_cli() CLI agent",
+    "deepseek-harness": "official inspect-swe deepseek_harness() CLI agent",
+    "kimi-code": "official inspect-swe kimi_code() CLI agent",
+    "opencode": "official inspect-swe opencode() CLI agent",
+    "mini-swe-agent": "official inspect-swe mini_swe_agent() CLI agent",
+    "pi": "official inspect-swe pi() CLI agent",
+    "antigravity": "official inspect-swe antigravity() CLI agent",
+}
+
+
+def _hqbd_agent(**kwargs: Any) -> list[Solver]:
+    options: dict[str, Any] = {
+        "prompt": None,
+        "tools": [bash(timeout=600), text_editor()],
+        "attempts": 1,
+        "submit": AgentSubmit(answer_only=True, keep_in_messages=True),
+        "truncation": "disabled",
+    }
+    options.update(kwargs)
+    return [
+        agent_prompt("react"),
+        as_solver(react(**options)),
+        save_trajectory(),
+    ]
+
+
+def _cli_agent(function_name: str, **kwargs: Any) -> list[Solver]:
+    """Wrap an official ``inspect_swe`` agent with HQBD prompt/artifacts."""
+    import inspect_swe
+
+    factory = getattr(inspect_swe, function_name)
+    return [
+        agent_prompt("cli"),
+        as_solver(factory(**kwargs)),
+        save_trajectory(),
+    ]
+
+
+def _claude_code_agent(**kwargs: Any) -> list[Solver]:
+    options: dict[str, Any] = {
+        "attempts": 1,
+        "version": "auto",
+        "permission_mode": "bypassPermissions",
+        "disallowed_tools": ["WebSearch", "WebFetch"],
+    }
+    options.update(kwargs)
+    return _cli_agent("claude_code", **options)
+
+
+def _codex_agent(**kwargs: Any) -> list[Solver]:
+    options: dict[str, Any] = {
+        "attempts": 1,
+        "version": "auto",
+        "web_search": "disabled",
+        "sandbox_mode": "danger-full-access",
+        "approval_policy": "never",
+        "home_dir": "/tmp/hqbd-codex",
+    }
+    options.update(kwargs)
+    return _cli_agent("codex_cli", **options)
+
+
+def _gemini_cli_agent(**kwargs: Any) -> list[Solver]:
+    options: dict[str, Any] = {"attempts": 1, "web_search": False}
+    options.update(kwargs)
+    return _cli_agent("gemini_cli", **options)
+
+
+def _deepseek_harness_agent(**kwargs: Any) -> list[Solver]:
+    options: dict[str, Any] = {"attempts": 1}
+    options.update(kwargs)
+    return _cli_agent("deepseek_harness", **options)
+
+
+def _kimi_code_agent(**kwargs: Any) -> list[Solver]:
+    options: dict[str, Any] = {"attempts": 1}
+    options.update(kwargs)
+    return _cli_agent("kimi_code", **options)
+
+
+def _opencode_agent(**kwargs: Any) -> list[Solver]:
+    options: dict[str, Any] = {"attempts": 1}
+    options.update(kwargs)
+    return _cli_agent("opencode", **options)
+
+
+def _mini_swe_agent(**kwargs: Any) -> list[Solver]:
+    options: dict[str, Any] = {"attempts": 1}
+    options.update(kwargs)
+    return _cli_agent("mini_swe_agent", **options)
+
+
+def _pi_agent(**kwargs: Any) -> list[Solver]:
+    options: dict[str, Any] = {"attempts": 1}
+    options.update(kwargs)
+    return _cli_agent("pi", **options)
+
+
+def _antigravity_agent(**kwargs: Any) -> list[Solver]:
+    return _cli_agent("antigravity", **kwargs)
+
+
+AGENTS: dict[str, AgentFactory] = {
+    "hqbd": _hqbd_agent,
+    "claude-code": _claude_code_agent,
+    "codex": _codex_agent,
+    "gemini-cli": _gemini_cli_agent,
+    "deepseek-harness": _deepseek_harness_agent,
+    "kimi-code": _kimi_code_agent,
+    "opencode": _opencode_agent,
+    "mini-swe-agent": _mini_swe_agent,
+    "pi": _pi_agent,
+    "antigravity": _antigravity_agent,
+}
+
+
+def parse_agent_args(items: list[str] | None) -> dict[str, Any]:
+    """Parse repeatable ``KEY=VALUE`` arguments into a kwargs dictionary."""
+    parsed: dict[str, Any] = {}
+    for item in items or []:
+        if "=" not in item:
+            raise ValueError(f"agent argument must be KEY=VALUE, got {item!r}")
+        key, raw = item.split("=", 1)
+        key = key.strip().replace("-", "_")
+        if not key:
+            raise ValueError(f"empty agent argument key in {item!r}")
+        value: Any
+        lowered = raw.lower()
+        if lowered in ("true", "false"):
+            value = lowered == "true"
+        elif re.fullmatch(r"-?\d+", raw):
+            value = int(raw)
+        elif re.fullmatch(r"-?\d*\.\d+", raw):
+            value = float(raw)
+        elif lowered in ("none", "null") and raw == lowered:
+            value = None
+        else:
+            value = raw
+        parsed[key] = value
+    return parsed
+
+
+def _load_target(spec: str) -> AgentFactory:
+    """Load ``module:attr`` or ``file.py@attr``."""
+    if "@" in spec:
+        file_part, _, attr = spec.rpartition("@")
+        path = Path(file_part).expanduser().resolve()
+        if not path.is_file():
+            raise FileNotFoundError(f"agent file not found: {path}")
+        module_name = f"_hqbd_custom_agent_{abs(hash(str(path)))}"
+        module_spec = importlib.util.spec_from_file_location(module_name, path)
+        if module_spec is None or module_spec.loader is None:
+            raise ImportError(f"cannot load agent module from {path}")
+        module = importlib.util.module_from_spec(module_spec)
+        sys.modules[module_name] = module
+        module_spec.loader.exec_module(module)
+    elif ":" in spec:
+        module_name, _, attr = spec.rpartition(":")
+        module = importlib.import_module(module_name)
+    else:
+        raise ValueError(
+            f"unknown agent {spec!r}; use one of {sorted(AGENTS)} or "
+            "module.path:factory / file.py@factory"
+        )
+
+    target: Any = module
+    for part in attr.split("."):
+        try:
+            target = getattr(target, part)
+        except AttributeError as exc:
+            raise AttributeError(
+                f"agent target {attr!r} not found in {module.__name__}"
+            ) from exc
+    if not callable(target):
+        raise TypeError(f"agent target {spec!r} is not callable")
+    return target
+
+
+def _normalize_solvers(result: Any) -> list[Solver]:
+    if isinstance(result, (list, tuple)):
+        solvers: list[Solver] = []
+        for item in result:
+            solvers.extend(_normalize_solvers(item))
+        return solvers
+    if is_agent(result):
+        return [as_solver(result)]
+    if callable(result):
+        return [result]
+    raise TypeError(
+        "agent factory must return a Solver, Agent, or list of them; "
+        f"got {type(result).__name__}"
+    )
+
+
+def create_agent_solvers(
+    agent: str = "hqbd", agent_args: dict[str, Any] | None = None
+) -> list[Solver]:
+    """Build the solver list for a named or custom agent."""
+    args = dict(agent_args or {})
+    if agent in AGENTS:
+        result = AGENTS[agent](**args)
+    else:
+        result = _load_target(agent)(**args)
+    return _normalize_solvers(result)
+
+
+def list_agents() -> list[tuple[str, str]]:
+    return [(name, AGENT_DESCRIPTIONS[name]) for name in AGENTS]

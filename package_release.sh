@@ -1,22 +1,23 @@
 #!/bin/bash
-# Stage a clean, relocatable v0.2.2 release directory.
+# Stage a clean, relocatable v0.2.3 release directory.
 #
 #   ./package_release.sh                 # include heavy workspaces (~3.5 GB)
 #   WITH_HEAVY=0 ./package_release.sh    # skip heavy, ~120 MB
 #   OUT=/data/releases ./package_release.sh
 #
 # The result is a directory, not a tarball:
-#   tar -C "$OUT" -czf hqbd-v0.2.2.tar.gz hqbd-v0.2.2
+#   tar -C "$OUT" -czf hqbd-v0.2.3.tar.gz hqbd-v0.2.3
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="${OUT:-$HERE/dist}"
-NAME="hqbd-v0.2.2"
+NAME="hqbd-v0.2.3"
 STAGE="$OUT/$NAME"
 WITH_HEAVY="${WITH_HEAVY:-1}"
 
 EXCLUDES=(
     --exclude='./logs'
+    --exclude='./.venv'
     --exclude='./runs'
     --exclude='./dist'
     --exclude='./__pycache__'

@@ -1,6 +1,9 @@
 # Gateway credentials — only configs/hqbd.local.yaml may hold the token.
 configs/*.local.yaml
 
+# Local virtual environment.
+.venv/
+
 # Generated evaluation artifacts.
 logs/
 runs/

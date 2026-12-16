@@ -1,8 +1,12 @@
-# HQBD v0.2.2 — CVDP + HWE on Inspect AI
+# HQBD v0.2.3 — CVDP + HWE on Inspect AI
 
 把 CVDP v1.1.0 和 HWE-bench 两套数据统一成 Inspect AI 的 `Task` / `Sample`，
 每个 sample 一个独立容器，评分在容器销毁前完成。**没有加任何 `message_limit`、
 `token_limit`、`time_limit` 或 `working_limit`**。
+
+v0.2.3 走官方 Inspect 路线：原生 agent 使用 `inspect_ai.agent.react()`，外部
+编程 agent 使用官方 `inspect-swe` 包（`claude_code()`、`codex_cli()` 等），
+并提供标准 `inspect eval hqbd_inspect/official.py@<task>` 入口。
 
 ## 包含的题目
 
@@ -41,18 +45,21 @@
 ## 目录
 
 ```
-v0.2.2/
+v0.2.3/
   hqbd_inspect/
     paths.py       路径常量
     build.py       从 v0.2.0 任务目录 + 原版 JSONL 生成 data/*.jsonl 和 materials/
     harness.py     把 CVDP 的 compose verifier 转成容器内 shell 脚本
     tasks.py       Task / Sample 定义
-    solvers.py     agent / nonagent / comprehension 三种 solver
+    agents.py      agent 注册表/工厂（官方 react()、inspect-swe、自定义导入）
+    official.py    官方 Inspect @task / @solver 入口
+    solvers.py     prompt 设置、nonagent、comprehension、轨迹导出
     scorers.py     harness 评分 + BLEU/LLM judge 评分
     metrics.py     与 CVDP subjective.py 一致的 BLEU-2 / ROUGE-2
     runner.py      gateway 配置 + Inspect eval()
   build_dataset.py 生成数据（一次性）
-  run_eval.py      运行评测
+  run_eval.py      运行评测（HQBD 包装，支持多 split/profile）
+  run_inspect.py   官方 inspect CLI 启动器（加载 gateway 凭证后 exec inspect）
   summarize.py     汇总 .eval 日志
   package_release.sh 生成干净的可迁移发布目录
   data/            9 个 split 的 JSONL + manifest.json
@@ -63,24 +70,22 @@ v0.2.2/
   docker/          hqbd/cvdp-agent:v1 的 Dockerfile 和构建脚本
   logs/            Inspect .eval 日志
   runs/            每题的 prompt、completion、patch、verifier log
-  doc/             使用说明、版本迭代说明、独立发布说明
+  doc/             使用说明、版本迭代说明、Harbor 与 Inspect 对比
 ```
 
 详细文档：
 
 - [doc/使用说明.md](doc/使用说明.md)：题目构成、目录、环境、运行、评分和输出；
-- [doc/版本迭代说明.md](doc/版本迭代说明.md)：v0.2.0 → v0.2.1 → v0.2.2 的演进、
+- [doc/版本迭代说明.md](doc/版本迭代说明.md)：v0.2.0 → v0.2.1 → v0.2.2 → v0.2.3 的演进、
   修复记录和已知限制；
-- [doc/独立发布说明.md](doc/独立发布说明.md)：相对路径、发布包内容、镜像构建和
-  迁移检查清单；
 - [doc/Harbor与Inspect对比.md](doc/Harbor与Inspect对比.md)：两套框架的定位、
   抽象、能力边界，以及 Inspect 能否取代 Harbor。
 
 ## 构建
 
 ```bash
-cd .../v0.2.2
-PYTHONPATH=. /path/to/v0.2.1/.venv/bin/python build_dataset.py
+cd .../v0.2.3
+PYTHONPATH=. .venv/bin/python build_dataset.py
 ```
 
 只重建某些 split：
@@ -106,7 +111,7 @@ PYTHONPATH=. ... build_dataset.py --skip-heavy
 本机 Docker 只对 `docker` 组开放，所有命令都要走 `sg docker`：
 
 ```bash
-sg docker -c 'cd .../v0.2.2 && PYTHONPATH=. /path/to/v0.2.1/.venv/bin/python \
+sg docker -c 'cd .../v0.2.3 && PYTHONPATH=. .venv/bin/python \
   run_eval.py --splits cvdp_agentic --limit 2 --max-sandboxes 2'
 
 # 指定题目
@@ -122,11 +127,69 @@ PYTHONPATH=. ... python run_eval.py --list-splits
 `--splits hwe_opentitan` 会明确报错，不会静默降级成空跑。
 
 模型和 gateway 从 `configs/hqbd.local.yaml` 读取（没有该文件时回退到
-`HQBD_agent_oss_v0.2.0/configs/hqbd.local.yaml`）：`agents[0].model_name`、
-`ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN`。首次使用先
+`HQBD_agent_oss_v0.2.0/configs/hqbd.local.yaml`）：`agents:` 下每个带 `name`
+的条目是一个模型/API profile，也可用 `models:` 映射。首次使用先
 `cp configs/hqbd.example.yaml configs/hqbd.local.yaml` 并填入凭证。runner 把
-token 注入 `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN`，不打印、不写日志。
-`--config` 可以换配置文件。
+配置中的 `env` 注入环境变量，不打印、不写日志。`--config` 换配置文件，
+`--profile NAME` 选择 profile，`--model NAME` 覆盖模型名，
+`--judge-model NAME` 单独覆盖 comprehension 的 judge 模型；
+`--list-profiles` 只列出 profile 和模型名。
+
+### Agent 与模型选择
+
+v0.2.3 全部使用官方 agent 组件，并保留两种调用方式：
+
+1. **HQBD 包装器 `run_eval.py`**（一次可跑多个 split，自动导出 reasoning/token）：
+
+```bash
+# 官方 react()：bash + text_editor + submit（默认）
+run_eval.py --splits cvdp_agentic --agent hqbd
+
+# 官方 inspect-swe Claude Code CLI
+run_eval.py --splits cvdp_agentic --agent claude-code
+
+# 官方 inspect-swe Codex CLI
+run_eval.py --splits cvdp_agentic --agent codex
+
+# 自定义 agent 工厂：返回 Solver、Agent 或它们的列表
+run_eval.py --splits cvdp_agentic \
+  --agent mypkg.myagent:create_solver --agent-arg key=value
+run_eval.py --splits cvdp_agentic \
+  --agent ./my_agent.py@create_solver --agent-arg key=value
+
+run_eval.py --list-agents
+run_eval.py --list-profiles
+```
+
+2. **官方 `inspect` CLI**（通过 `run_inspect.py` 注入本地 gateway 凭证）：
+
+```bash
+sg docker -c 'cd .../v0.2.3 && .venv/bin/python run_inspect.py eval \
+  hqbd_inspect/official.py@cvdp_agentic -T agent=hqbd \
+  --model anthropic/<gateway-model> --limit 1 --max-tokens 64000 \
+  --sandbox-prebuilt --display plain'
+
+# 或使用官方 --solver 选择 agent 链
+... run_inspect.py eval hqbd_inspect/official.py@cvdp_agentic \
+  --solver hqbd_inspect/official.py@hqbd_claude_code_agent
+```
+
+内置 agent：
+
+| 名称 | 官方实现 | 预设 |
+|---|---|---|
+| `hqbd` | `inspect_ai.agent.react()` | `bash(timeout=600)` + `text_editor` + `submit(answer_only=True)`，`attempts=1`，`truncation="disabled"` |
+| `claude-code` | `inspect_swe.claude_code()` | `permission_mode="bypassPermissions"`，禁用 WebSearch/WebFetch，`version="auto"` |
+| `codex` | `inspect_swe.codex_cli()` | `web_search="disabled"`，`sandbox_mode="danger-full-access"`，`approval_policy="never"` |
+| `gemini-cli` | `inspect_swe.gemini_cli()` | `web_search=False` |
+| `deepseek-harness` / `kimi-code` / `opencode` / `mini-swe-agent` / `pi` | 对应 `inspect_swe.*` | `attempts=1` |
+| `antigravity` | `inspect_swe.antigravity()` | 使用官方默认 |
+
+`--agent` 只作用于 agentic split（`cvdp_agentic`、`hwe`、`cvdp_heavy`）；
+`cvdp_nonagentic` 和 `cvdp_comprehension` 仍是单次模型调用。`--agent-arg`
+按字符串/整数/浮点/布尔/null 解析后传给工厂；复杂参数（列表、字典）建议写
+自定义工厂函数。官方 CLI agent 默认使用当前 Inspect 任务模型，也可通过
+`--agent-arg model=<model>` 指定。
 
 HWE 只有 `hqbd/hwe-agent:pr-1735` 在本地；其余 171 个镜像首次运行时从 GHCR 拉取。
 如果某个 HWE 镜像本地已有别名，`build_hwe` 会自动改用 `hqbd/hwe-agent:<tag>`。
@@ -137,6 +200,10 @@ HWE 只有 `hqbd/hwe-agent:pr-1735` 在本地；其余 171 个镜像首次运行
   CVDP agentic、HWE、heavy 把 sandbox 放在 `Sample.sandbox`（heavy 每题一个
   compose，agentic 每题都是同一份 `compose/cvdp.yaml`）。同类型 sample 配置会
   覆盖 task 配置，完全相同的配置在启动前被去重。
+- **官方入口**：`hqbd_inspect/official.py` 用 `@task` 暴露五个可运行 split，
+  用 `@solver` 暴露 `hqbd_agent`、`hqbd_react_agent`、`hqbd_claude_code_agent`、
+  `hqbd_codex_agent`；`run_inspect.py` 只负责从 `configs/hqbd.local.yaml`
+  加载凭证并启动官方 `inspect` CLI。
 - **每个 sample 一个容器**。Inspect 的 docker provider 为每个 `(sample, epoch)`
   新建一个 compose project，`docker compose up` 后写入 `Sample.files`，执行
   solver，然后在同一个容器里执行 scorer，最后 `compose down`。
@@ -149,14 +216,19 @@ HWE 只有 `hqbd/hwe-agent:pr-1735` 在本地；其余 171 个镜像首次运行
 
 ### agent
 
-`reset_workspace()`（仅 heavy）→ `agent_prompt()` → `agent_loop()`。循环用
-`bash(timeout=600)`、`text_editor()` 和 `submit`，agent 调用 `submit` 即结束；
-没有消息数/token/时间上限，完整轨迹写 `runs/<split>/<id>/trajectory.txt`。
+`reset_workspace()`（仅 heavy）→ `agent_prompt(mode)` → 官方 agent →
+`save_trajectory()`。`hqbd` 使用官方 `react()`，工具是 `bash(timeout=600)`、
+`text_editor()` 和 `submit`（`answer_only=True`），`attempts=1` 因此不会在
+提交时中途触发 scorer；没有消息数/token/时间上限，完整轨迹写
+`runs/<split>/<id>/trajectory.txt`。
 
-注意：没有直接使用 `inspect_ai.solver.basic_agent`，因为它在 task 既没有
-`message_limit` 也没有 `token_limit` 时会**默认加 50 条消息上限**，把真实
-coding 轨迹截断。`agent_loop()` 是等价实现，但所有预算都不设置；它也**不会**
-在 `submit` 时中途调用 scorer（那会在同一容器里跑 verifier、改坏工作区）。
+没有使用 `basic_agent`，因为它在 task 既没有 `message_limit` 也没有
+`token_limit` 时会**默认加 50 条消息上限**，把真实 coding 轨迹截断。
+`react()` 不安装任何默认预算，`truncation="disabled"` 也关闭自动截断。
+
+外部 CLI agent（`inspect-swe`）同样由 `agent_prompt(mode="cli")` 写入题面和
+环境说明；它们通过官方 `sandbox_agent_bridge` 接管模型调用并记录消息/reasoning/
+token。CLI agent 运行结束后由 `save_trajectory()` 导出轨迹。
 
 - CVDP agentic / HWE：题目文件已经在容器里（CVDP 由 `Sample.files` 写入，
   HWE 已在镜像的 `/home/<repo>`）。
@@ -190,7 +262,7 @@ prompt 里带 `input.context` 的文件内容；返回内容按
 
 ## CVDP verifier 的处理
 
-CVDP 原版用 compose 起一个 pytest 服务。v0.2.2 不启动第二个容器：构建时把
+CVDP 原版用 compose 起一个 pytest 服务。HQBD 不启动第二个容器：构建时把
 compose 里跑在 OSS 仿真器镜像上的 service 转成 `/tests/cmd_N.sh`，再生成
 `/tests/run_services.sh` 和 `/tests/test.sh`。`build: .` 的 service 只有在其
 Dockerfile 的 `FROM` 也是 `__OSS_SIM_IMAGE__` 时才保留；`FROM
@@ -206,18 +278,21 @@ HWE 的 `tests/test.sh` 原样使用：它自己 capture diff、reset 到 base�
 
 ## 冒烟验证
 
-2026-12-13/14 用 gateway 上的 `deepseek-v4.1-flash` 实跑（单连接）：
+2026-12-15 在 v0.2.3 环境用 gateway 上的 `deepseek-v4.1-flash` 单连接实跑：
 
-| split | 题目 | 分数 | 观察 |
+| 入口 / agent | 题目 | 分数 | 观察 |
 |---|---|---:|---|
-| `cvdp_agentic` | `cvdp__hqbd_agentic_64b66b_codec_0001` | 1.0 | 16/16 pytest PASS，489K tokens |
-| `cvdp_agentic` | `cvdp__hqbd_agentic_binary_search_tree_algorithms_0009`（新补 commercial） | 1.0 | 519 条消息，34m39s，4 组 cocotb 参数全 PASS，19.1M tokens |
-| `hwe` | `hwe__lowrisc__ibex__1735` | 1.0 | 522 条消息，1h25m，28.9M tokens（24.1M 为 cache read） |
-| `cvdp_heavy` | `cvdp_heavy__cvdp_agentic_heavy_rvx_0004` | 0.0 | 挂载、base 重置、iverilog+cocotb 全链路正常；题面写 `clk/rst`，隐藏 testbench 用 `clock/reset/halt`，属题目自身不一致 |
-| `cvdp_nonagentic` | `cvdp_nonagentic__cvdp_copilot_huffman_0001` | 1.0 | 两个文件都写出；output 30.5K tokens（reasoning 25.9K），16K 上限会截断 |
-| `cvdp_comprehension` | `cvdp_comprehension__cvdp_copilot_64b66b_encoder_0004`（cid009） | 1.0 | LLM judge 返回 `{"score": 1.0}` |
+| `run_eval.py --agent hqbd`（官方 `react()`） | `cvdp__hqbd_agentic_64b66b_codec_0001` | 1.0 | 2m50s，151,125 tokens（reasoning 3,773），轨迹/推理/token 导出正常 |
+| `run_inspect.py eval ... -T agent=claude-code`（官方 `inspect_swe.claude_code()`） | `cvdp__hqbd_agentic_64b66b_codec_0001` | 1.0 | 1m28s，160,842 tokens（cache read 97,152，reasoning 805） |
+| 官方 `inspect eval ...@cvdp_comprehension --model mockllm/model` | 1 条样例 | 0.0 | 仅验证官方 `@task` 加载/执行链路（mock 模型不期望得分） |
 
-不限预算意味着单题可能跑几百步（HWE 实测 522 条消息）。全量 773 题请按
+v0.2.2 历史冒烟仍保留在 `logs/`、`runs/` 和
+[doc/版本迭代说明.md](doc/版本迭代说明.md)：CVDP agentic、HWE、heavy、
+nonagentic、comprehension 各 1 条实跑，其中 `heavy_rvx_0004` 为题目自身
+题面/testbench 不一致导致的 0 分。其余 `inspect-swe` CLI agent 只完成了构造级
+检查，尚未逐个实跑。
+
+不限预算意味着单题可能跑几百步（v0.2.2 HWE 实测 522 条消息）。全量 773 题请按
 gateway 的并发配额分批运行；如果出现 `Concurrency limit exceeded`，把
 `--max-connections` 降到 1 并避开同一账号下的其他请求。
 
@@ -230,8 +305,8 @@ gateway 的并发配额分批运行；如果出现 `Concurrency limit exceeded`�
 
 `reasoning.txt` 按 assistant 消息序号单独导出模型 reasoning 内容；
 `token_stats.json` 记录按 model 和合计的 input/output/total/cache/reasoning
-tokens。两者在每次 eval 后自动生成，也可用 `export_details.py` 从 `.eval`
-重新导出。
+tokens。通过 `run_eval.py` 运行时两者自动生成；直接使用官方 `inspect` CLI 时，
+可用 `export_details.py` 从 `.eval` 导出。
 
 汇总：
 

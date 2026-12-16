@@ -4,20 +4,20 @@
   "task": "hqbd_cvdp_agentic",
   "models": {
     "anthropic/deepseek-v4.1-flash": {
-      "input_tokens": 371110,
-      "output_tokens": 20544,
-      "total_tokens": 489318,
-      "input_tokens_cache_read": 97664,
+      "input_tokens": 60841,
+      "output_tokens": 2849,
+      "total_tokens": 160842,
+      "input_tokens_cache_read": 97152,
       "input_tokens_cache_write": 0,
-      "reasoning_tokens": 10452
+      "reasoning_tokens": 805
     }
   },
   "totals": {
-    "input_tokens": 371110,
-    "output_tokens": 20544,
-    "total_tokens": 489318,
-    "input_tokens_cache_read": 97664,
+    "input_tokens": 60841,
+    "output_tokens": 2849,
+    "total_tokens": 160842,
+    "input_tokens_cache_read": 97152,
     "input_tokens_cache_write": 0,
-    "reasoning_tokens": 10452
+    "reasoning_tokens": 805
   }
 }

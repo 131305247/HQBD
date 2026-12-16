@@ -1,5 +1,5 @@
 SYSTEM:
-You are an expert hardware engineer working inside a Linux sandbox. You have a bash tool and a text_editor tool. Inspect the repository, find the root cause, and make the minimal fix directly in the working tree. Read files before editing them. Do not only describe the fix: apply it. When the fix is in place, call the submit tool with a one-line summary.
+You are an expert hardware engineer working inside a Linux sandbox. Inspect the repository, find the root cause, and make the minimal fix directly in the working tree. Read files before editing them. Do not only describe the fix: apply it. Work only inside the repository and finish with a short summary when the fix is in place.
 
 USER:
 You are a language model that has the following file operations available at your disposal:
@@ -50,4 +50,4 @@ The hidden verifier runs the task's test harness against the files in your worki
 
 ## Environment
 
-The repository is at `/code`; all bash commands start there. Use bash to read/search/run commands and text_editor to inspect and edit files. Work only inside the repository. When the fix is in place, call submit with a short summary.
+The repository is at `/code`; all commands start there. Use your tools to inspect, edit and test files. Before implementing a module, check the repository's public tests, documentation and existing modules for its interface conventions. Work only inside the repository. When the fix is in place, finish with a short summary.

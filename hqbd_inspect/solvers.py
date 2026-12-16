@@ -1,6 +1,7 @@
 """Inspect solvers for the three execution modes.
 
-* agent          — bash + text_editor ReAct loop, terminates on ``submit``
+* agent          — prompt setup plus an official agent (``react()`` or an
+                   ``inspect-swe`` CLI agent); see :mod:`hqbd_inspect.agents`
 * nonagent       — one model call, the returned file contents are written back
 * comprehension  — one model call, the answer is scored by a rubric/judge
 
@@ -15,9 +16,8 @@ import os
 import re
 from pathlib import Path
 
-from inspect_ai.model import ChatMessageSystem, ChatMessageTool, ChatMessageUser, execute_tools
+from inspect_ai.model import ChatMessageSystem, ChatMessageUser
 from inspect_ai.solver import Generate, Solver, TaskState, solver
-from inspect_ai.tool import Tool, ToolResult, bash, text_editor, tool
 from inspect_ai.util import sandbox
 
 from . import paths
@@ -28,6 +28,14 @@ AGENT_SYSTEM = (
     "root cause, and make the minimal fix directly in the working tree. Read "
     "files before editing them. Do not only describe the fix: apply it. When "
     "the fix is in place, call the submit tool with a one-line summary."
+)
+
+CLI_AGENT_SYSTEM = (
+    "You are an expert hardware engineer working inside a Linux sandbox. "
+    "Inspect the repository, find the root cause, and make the minimal fix "
+    "directly in the working tree. Read files before editing them. Do not "
+    "only describe the fix: apply it. Work only inside the repository and "
+    "finish with a short summary when the fix is in place."
 )
 
 NONAGENT_SYSTEM = (
@@ -146,52 +154,54 @@ def reset_workspace() -> Solver:
 
 
 @solver
-def agent_prompt() -> Solver:
-    """System + user messages for the tool-using agent."""
+def agent_prompt(mode: str = "react") -> Solver:
+    """System + user messages for an agentic sample.
+
+    ``mode="react"`` is for Inspect's native ``react()`` loop (which exposes a
+    ``submit`` tool).  ``mode="cli"`` is for external CLI agents from
+    ``inspect-swe``; they finish a turn normally rather than calling submit.
+    """
+
+    if mode not in ("react", "cli"):
+        raise ValueError(f"unknown agent prompt mode: {mode!r}")
+    system = AGENT_SYSTEM if mode == "react" else CLI_AGENT_SYSTEM
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         workdir = state.metadata["workdir"]
         user = state.metadata.get("prompt") or ""
-        user += (
-            f"\n\n## Environment\n\n"
-            f"The repository is at `{workdir}`; all bash commands start there. "
-            "Use bash to read/search/run commands and text_editor to inspect "
-            "and edit files. Before implementing a module, check the "
-            "repository's public tests, documentation and existing modules "
-            "for its interface conventions. Work only inside the repository. "
-            "When the fix is in place, call submit with a short summary."
-        )
+        if mode == "react":
+            user += (
+                f"\n\n## Environment\n\n"
+                f"The repository is at `{workdir}`; all bash commands start there. "
+                "Use bash to read/search/run commands and text_editor to inspect "
+                "and edit files. Before implementing a module, check the "
+                "repository's public tests, documentation and existing modules "
+                "for its interface conventions. Work only inside the repository. "
+                "When the fix is in place, call submit with a short summary."
+            )
+        else:
+            user += (
+                f"\n\n## Environment\n\n"
+                f"The repository is at `{workdir}`; all commands start there. "
+                "Use your tools to inspect, edit and test files. Before "
+                "implementing a module, check the repository's public tests, "
+                "documentation and existing modules for its interface "
+                "conventions. Work only inside the repository. When the fix is "
+                "in place, finish with a short summary."
+            )
         state.messages = [
-            ChatMessageSystem(content=AGENT_SYSTEM),
+            ChatMessageSystem(content=system),
             ChatMessageUser(content=user),
         ]
         if _artifacts_enabled():
             _save_artifact(
                 state,
                 "prompt.txt",
-                f"SYSTEM:\n{AGENT_SYSTEM}\n\nUSER:\n{user}\n",
+                f"SYSTEM:\n{system}\n\nUSER:\n{user}\n",
             )
         return state
 
     return solve
-
-
-CONTINUE_MESSAGE = "Please proceed to the next step using your best judgement."
-
-
-@tool(name="submit")
-def submit_tool() -> Tool:
-    """Submit the completed work and finish the task."""
-
-    async def execute(answer: str) -> ToolResult:
-        """Submit the completed work and finish the task.
-
-        Args:
-          answer: One-line summary of what you changed.
-        """
-        return answer
-
-    return execute
 
 
 def _trajectory(state: TaskState) -> str:
@@ -215,47 +225,10 @@ def _trajectory(state: TaskState) -> str:
 
 
 @solver
-def agent_loop() -> Solver:
-    """ReAct loop with no message, token, time or working limits.
-
-    ``inspect_ai.solver.basic_agent`` installs a default ``message_limit`` of
-    50 whenever the task has neither a message nor a token limit, which cuts
-    real coding trajectories short.  This loop is equivalent but leaves every
-    budget unset, and it does not re-score mid-run on ``submit`` (a mid-run
-    harness verifier would mutate the agent's working tree).
-    """
+def save_trajectory() -> Solver:
+    """Write the final message transcript to ``trajectory.txt``."""
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:
-        state.tools = [bash(timeout=600), text_editor(), submit_tool()]
-
-        while True:
-            # One model call with tools available; tool calls are resolved
-            # below so the loop (and the budget) is entirely under our control.
-            state = await generate(state, tool_calls="none")
-
-            if state.output.stop_reason == "model_length":
-                # Context window exceeded: retrying cannot help.
-                break
-
-            if not state.output.message.tool_calls:
-                state.messages.append(ChatMessageUser(content=CONTINUE_MESSAGE))
-                continue
-
-            results, _ = await execute_tools([state.output.message], state.tools)
-            state.messages.extend(results)
-
-            answer = next(
-                (
-                    result.text
-                    for result in results
-                    if isinstance(result, ChatMessageTool) and result.function == "submit"
-                ),
-                None,
-            )
-            if answer is not None:
-                state.output.completion = answer
-                break
-
         if _artifacts_enabled():
             _save_artifact(state, "trajectory.txt", _trajectory(state))
         return state
