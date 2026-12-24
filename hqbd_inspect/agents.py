@@ -32,12 +32,135 @@ from pathlib import Path
 from typing import Any, Callable
 
 from inspect_ai.agent import AgentSubmit, as_solver, is_agent, react
+from inspect_ai.model import GenerateInput, ModelOutput
 from inspect_ai.solver import Solver
 from inspect_ai.tool import bash, text_editor
 
 from .solvers import agent_prompt, save_trajectory
 
 AgentFactory = Callable[..., Any]
+
+_ANTIGRAVITY_MCP_INSTRUCTIONS = (
+    "Use call_mcp_tool with ServerName='tools' for all repository inspection, "
+    "shell commands and file edits (ToolName='bash' or 'text_editor'). "
+    "Always pass Arguments as a JSON object matching the tool schema, never as "
+    "a JSON-encoded string; for bash use {\"command\": \"...\"} and for "
+    "text_editor use {\"command\": \"view\", \"path\": \"...\"} or the "
+    "appropriate text_editor action. Use view_file only for attachment:// "
+    "references in tool descriptions, never for repository files."
+)
+
+
+def _patch_unsigned_thinking_blocks() -> None:
+    """Let the Anthropic bridge replay reasoning blocks without signatures.
+
+    The configured gateway returns reasoning as a redacted summary with an
+    empty signature.  ``deepseek-harness`` drops that empty signature when it
+    sends the conversation back, while Inspect's Anthropic content-block
+    validator requires one.  Convert only those unsigned thinking blocks to
+    text before validation so the agent can continue its tool loop.
+    """
+    import inspect_ai.agent._bridge.anthropic_api_impl as anthropic_impl
+
+    if getattr(anthropic_impl, "_hqbd_unsigned_thinking_patch", False):
+        return
+    original = anthropic_impl.messages_from_anthropic_input
+
+    async def messages_from_anthropic_input_compat(input: Any, tools: Any) -> Any:
+        fixed = []
+        for param in input:
+            if (
+                isinstance(param, dict)
+                and param.get("role") == "assistant"
+                and isinstance(param.get("content"), list)
+            ):
+                content = []
+                changed = False
+                for block in param["content"]:
+                    if (
+                        isinstance(block, dict)
+                        and block.get("type") == "thinking"
+                        and not block.get("signature")
+                    ):
+                        text = block.get("thinking", "")
+                        if text:
+                            content.append({"type": "text", "text": text})
+                        changed = True
+                    else:
+                        content.append(block)
+                if changed:
+                    param = {**param, "content": content}
+            fixed.append(param)
+        return await original(fixed, tools)
+
+    anthropic_impl.messages_from_anthropic_input = (
+        messages_from_anthropic_input_compat
+    )
+    anthropic_impl._hqbd_unsigned_thinking_patch = True
+
+
+def _antigravity_filter(user_filter: Any = None) -> Any:
+    """Give the bridged MCP dispatcher's ``Arguments`` a concrete schema.
+
+    The SDK advertises ``call_mcp_tool.Arguments`` with a null JSON type, and
+    the evaluation model then tends to emit it as a JSON-encoded string; the
+    SDK requires an object and aborts on the malformed tool call.
+    """
+
+    async def filter_fn(
+        model: Any,
+        messages: Any,
+        tools: Any,
+        tool_choice: Any,
+        config: Any,
+    ) -> Any:
+        changed = False
+        if user_filter is not None:
+            result = await user_filter(
+                model, messages, tools, tool_choice, config
+            )
+            if isinstance(result, ModelOutput):
+                return result
+            if result is not None:
+                messages = result.input
+                tools = result.tools
+                tool_choice = result.tool_choice
+                config = result.config
+                changed = True
+
+        updated = []
+        for tool in tools:
+            if tool.name == "call_mcp_tool":
+                tool = tool.model_copy(deep=True)
+                prop = tool.parameters.properties.get("Arguments")
+                if prop is not None and prop.type is None:
+                    prop.type = "object"
+                    prop.description = (
+                        "A JSON object containing the arguments for the selected "
+                        "MCP tool, for example {\"command\": \"ls -la\"} for "
+                        "bash or {\"command\": \"view\", \"path\": "
+                        "\"/code/file.sv\"} for text_editor. Pass an object, "
+                        "not a JSON-encoded string."
+                    )
+                    changed = True
+            updated.append(tool)
+
+        if changed:
+            return GenerateInput(
+                input=messages,
+                tools=updated,
+                tool_choice=tool_choice,
+                config=config,
+            )
+        return None
+
+    return filter_fn
+
+
+def _antigravity_system_prompt(prompt: str | None) -> str:
+    if prompt:
+        return f"{prompt}\n\n{_ANTIGRAVITY_MCP_INSTRUCTIONS}"
+    return _ANTIGRAVITY_MCP_INSTRUCTIONS
 
 AGENT_DESCRIPTIONS: dict[str, str] = {
     "hqbd": "official react() agent (bash + text_editor + submit, no budgets)",
@@ -112,6 +235,7 @@ def _gemini_cli_agent(**kwargs: Any) -> list[Solver]:
 
 
 def _deepseek_harness_agent(**kwargs: Any) -> list[Solver]:
+    _patch_unsigned_thinking_blocks()
     options: dict[str, Any] = {"attempts": 1}
     options.update(kwargs)
     return _cli_agent("deepseek_harness", **options)
@@ -142,7 +266,15 @@ def _pi_agent(**kwargs: Any) -> list[Solver]:
 
 
 def _antigravity_agent(**kwargs: Any) -> list[Solver]:
-    return _cli_agent("antigravity", **kwargs)
+    user_filter = kwargs.pop("filter", None)
+    user_prompt = kwargs.pop("system_prompt", None)
+    options: dict[str, Any] = {
+        "bridged_tools": [bash(timeout=600), text_editor()],
+        "system_prompt": _antigravity_system_prompt(user_prompt),
+        "filter": _antigravity_filter(user_filter),
+    }
+    options.update(kwargs)
+    return _cli_agent("antigravity", **options)
 
 
 AGENTS: dict[str, AgentFactory] = {

@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Build the v0.2.3 datasets.
 
-All 1289 original tasks are registered in ``data/``.  Five splits (773 tasks)
-are runnable on the OSS image; four splits (516 tasks) keep their instructions,
+All 1289 original tasks are registered in ``data/``.  Five splits (764 tasks)
+are runnable on the OSS image; four splits (525 tasks) keep their instructions,
 initial files and native harness but are marked ``runnable: false`` because
 they need licensed Cadence EDA or Synopsys VCS.
 """

@@ -1,0 +1,34 @@
+services:
+
+   xrun_1:
+    image: __VERIF_EDA_IMAGE__
+    volumes:
+      - ./src/:/src/:ro # Infrastructure location
+    env_file : ./src/.env
+    working_dir: /code/rundir
+    command: pytest /src/process.py -v -s
+    networks:
+      - licnetwork
+
+   xrun_2:
+    image: __VERIF_EDA_IMAGE__
+    volumes:
+      - ./src/:/src/:ro # Infrastructure location
+    env_file : ./src/.env_2
+    working_dir: /code/rundir
+    command: pytest /src/process_2.py -v -s
+    networks:
+      - licnetwork
+
+   tb:
+    image: __OSS_SIM_IMAGE__
+    volumes:
+      - ./src/:/src/:ro
+    working_dir : /code/rundir
+    env_file    : ./src/.env_3
+    command     : pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -vs
+
+networks:
+  licnetwork:
+      name: licnetwork
+      external: true

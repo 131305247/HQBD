@@ -1,0 +1,1 @@
+This is the original CVDP harness.  Its verifier needs the licensed EDA image (`__VERIF_EDA_IMAGE__`), which is not redistributed with this benchmark.  The task is registered for completeness and is marked `runnable: false` in the JSONL record.

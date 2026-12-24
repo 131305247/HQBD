@@ -1,0 +1,23 @@
+services:
+
+  sanity:
+    image: __OSS_SIM_IMAGE__
+    volumes:
+      - ./src:/src
+    working_dir: /code/rundir/
+    env_file: ./src/.env
+    command: pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v
+
+  xrun:
+    image: __VERIF_EDA_IMAGE__
+    volumes:
+      - ./src/:/src    # Infrastructure location
+    env_file: ./src/.env
+    command: pytest /src/process.py -v -s
+    networks:
+      - licnetwork
+
+networks:
+  licnetwork:
+    name: licnetwork
+    external: true

@@ -86,9 +86,9 @@ Harbor 原生支持多阶段任务、每阶段独立 verifier 环境和 skill �
 
 v0.2.3 已经不依赖 Harbor：
 
-- 五种可运行形态全部落地：agentic 99、HWE 172、nonagentic 302、comprehension
-  123、heavy 77；另有 516 道 licensed 题以 `runnable: false` 登记并保留原生
-  harness（EDA 271、VCS 245），数据口径为 1289 道全部登记；
+- 五种可运行形态全部落地：agentic 92、HWE 172、nonagentic 302、comprehension
+  123、heavy 75；另有 525 道非运行题以 `runnable: false` 登记并保留原生
+  harness（EDA 280、VCS 245），数据口径为 1289 道全部登记；
 - CVDP 的 compose verifier 被转成容器内 `test.sh`，HWE 的原生 `test.sh` 原样
   使用；
 - 评分仍在容器销毁前完成，隐藏测试仍然只在 agent 结束后上传；

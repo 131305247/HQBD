@@ -10,31 +10,35 @@ v0.2.3 走官方 Inspect 路线：原生 agent 使用 `inspect_ai.agent.react()`
 
 ## 包含的题目
 
-两套原始数据集共 **1289 道，全部登记、分类并写入 `data/`**。其中 **773 道**
-可以在本包的 OSS 工具链上运行；其余 **516 道**保留题面、可获得的初始文件和
+两套原始数据集共 **1289 道，全部登记、分类并写入 `data/`**。其中 **764 道**
+可以在本包的 OSS 工具链上运行；其余 **525 道**保留题面、可获得的初始文件和
 原生 harness，但需要 licensed EDA 或 VCS，默认 runner 不会执行。OpenTitan
 没有发布镜像，因此只保留题面和测试 harness，仓库需另行准备。
 
-### 可运行（773）
+### 可运行（764）
 
 | split | 数量 | 任务类型 | 执行方式 | sandbox |
 |---|---:|---|---|---|
-| `cvdp_agentic` | 99 | agentic code generation | agent（bash + text_editor） | Sample 级，统一个 `compose/cvdp.yaml`（Inspect 去重） |
+| `cvdp_agentic` | 92 | agentic code generation | agent（bash + text_editor） | Sample 级，统一个 `compose/cvdp.yaml`（Inspect 去重） |
 | `hwe` | 172 | issue resolution | agent | Sample 级，每题一个 `ghcr.io/pku-liang/...` 镜像 |
 | `cvdp_nonagentic` | 302 | non-agentic code generation | 单次模型调用，无工具 | Task 级，统一 `hqbd/cvdp-agent:v1` |
 | `cvdp_comprehension` | 123 | code comprehension | 单次模型调用，无工具 | 无 sandbox |
-| `cvdp_heavy` | 77 | heavy agentic code generation | agent | Sample 级，每题一个 compose（base 只读 + `/code` 可写） |
-| **合计** | **773** | | | |
+| `cvdp_heavy` | 75 | heavy agentic code generation | agent | Sample 级，每题一个 compose（base 只读 + `/code` 可写） |
+| **合计** | **764** | | | |
 
-### 已登记、当前不可运行（516）
+### 已登记、当前不可运行（525）
 
 | split | 数量 | 任务类型 | 所需工具链 | 保留内容 |
 |---|---:|---|---|---|
-| `cvdp_agentic_eda` | 61 | agentic code generation | Cadence Xcelium + IMC | `instruction.md`、`environment/`、`tests/native/` |
+| `cvdp_agentic_eda` | 68 | agentic code generation | Cadence Xcelium + IMC | `instruction.md`、`environment/`、`tests/native/` |
 | `cvdp_nonagentic_eda` | 187 | non-agentic code generation | Cadence Xcelium + IMC | 同上 |
-| `cvdp_heavy_eda` | 23 | heavy agentic code generation | Cadence Xcelium + IMC | `instruction.md`、`tests/native/`、`workspaces/heavy_base_eda/` |
+| `cvdp_heavy_eda` | 25 | heavy agentic code generation | Cadence Xcelium + IMC | `instruction.md`、`tests/native/`、`workspaces/heavy_base_eda/` |
 | `hwe_opentitan` | 245 | issue resolution | Synopsys VCS | `instruction.md`、`tests/`（`test.sh`、`tb_script.sh`、检查器） |
-| **合计** | **516** | | | |
+| **合计** | **525** | | | |
+
+注：`cvdp_agentic_eda` / `cvdp_heavy_eda` 中有 7 + 2 道原 commercial 题同时含 OSS
+service；为保持与原始 `*_commercial.jsonl` / `*_no_commercial.jsonl` 的题量一致，
+仍保留在 EDA split，默认 runner 不执行。
 
 每条 JSONL 记录都带统一分类字段：`task_type`、`execution`、`toolchain`
 （`oss` / `licensed_eda` / `vcs` / `none`）、`runnable`、`commercial`、
@@ -63,9 +67,9 @@ v0.2.3/
   summarize.py     汇总 .eval 日志
   package_release.sh 生成干净的可迁移发布目录
   data/            9 个 split 的 JSONL + manifest.json
-  materials/       每题的 environment/ 和隐藏 tests/（含 516 道非运行题的原生 harness）
+  materials/       每题的 environment/ 和隐藏 tests/（含 525 道非运行题的原生 harness）
   compose/         cvdp.yaml、hwe/*.yaml、heavy/*.yaml（均为相对路径）
-  workspaces/      heavy 的 base/mutable，以及 heavy_base_eda/（23 道 EDA heavy 初始树）
+  workspaces/      heavy 的 base/mutable，以及 heavy_base_eda/（25 道 EDA heavy 初始树）
   configs/         hqbd.example.yaml（复制为 hqbd.local.yaml 后填 token）
   docker/          hqbd/cvdp-agent:v1 的 Dockerfile 和构建脚本
   logs/            Inspect .eval 日志
@@ -104,7 +108,7 @@ PYTHONPATH=. ... build_dataset.py --skip-heavy
   原生 harness 在 `tests/native/`，OpenTitan 题保留 `tests/test.sh` 等；
 - `compose/hwe/<id>.yaml`、`compose/heavy/<id>.yaml`；
 - `workspaces/heavy_base/<id>/`（只读 base）、`workspaces/heavy/<id>/`（可写），
-  以及 `workspaces/heavy_base_eda/<id>/`（23 道 EDA heavy 的初始树）。
+  以及 `workspaces/heavy_base_eda/<id>/`（25 道 EDA heavy 的初始树）。
 
 ## 运行
 
@@ -292,7 +296,7 @@ nonagentic、comprehension 各 1 条实跑，其中 `heavy_rvx_0004` 为题目�
 题面/testbench 不一致导致的 0 分。其余 `inspect-swe` CLI agent 只完成了构造级
 检查，尚未逐个实跑。
 
-不限预算意味着单题可能跑几百步（v0.2.2 HWE 实测 522 条消息）。全量 773 题请按
+不限预算意味着单题可能跑几百步（v0.2.2 HWE 实测 522 条消息）。全量 764 题请按
 gateway 的并发配额分批运行；如果出现 `Concurrency limit exceeded`，把
 `--max-connections` 降到 1 并避开同一账号下的其他请求。
 

@@ -54,23 +54,23 @@ if [ "$WITH_HEAVY" = "1" ]; then
         -type d | wc -l)
     n_base_eda=$(find "$STAGE/workspaces/heavy_base_eda" -mindepth 1 -maxdepth 1 \
         -type d | wc -l)
-    if [ "$n_compose" != "77" ] || [ "$n_base" != "77" ] \
-        || [ "$n_base_eda" != "23" ]; then
+    if [ "$n_compose" != "75" ] || [ "$n_base" != "75" ] \
+        || [ "$n_base_eda" != "25" ]; then
         echo "error: heavy mismatch: compose=$n_compose base=$n_base" \
             "base_eda=$n_base_eda" >&2
         exit 1
     fi
 fi
 
-# All 1289 registered tasks must have a JSONL row; 516 non-runnable ones must
+# All 1289 registered tasks must have a JSONL row; 525 non-runnable ones must
 # also keep their materials (heavy EDA additionally keeps its initial tree).
 n_ids=$(cat "$STAGE"/data/*.jsonl | grep -c '"id"')
 if [ "$n_ids" != "1289" ]; then
     echo "error: expected 1289 registered tasks, found $n_ids" >&2
     exit 1
 fi
-for split in cvdp_agentic_eda:61 cvdp_nonagentic_eda:187 \
-        cvdp_heavy_eda:23 hwe_opentitan:245; do
+for split in cvdp_agentic_eda:68 cvdp_nonagentic_eda:187 \
+        cvdp_heavy_eda:25 hwe_opentitan:245; do
     name="${split%%:*}"
     want="${split##*:}"
     got=$(find "$STAGE/materials/$name" -mindepth 1 -maxdepth 1 -type d | wc -l)

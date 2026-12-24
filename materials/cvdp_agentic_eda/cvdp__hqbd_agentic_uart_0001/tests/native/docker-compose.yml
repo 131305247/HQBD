@@ -1,0 +1,33 @@
+services:
+
+  direct:
+    image: __OSS_SIM_IMAGE__
+    volumes:
+      - ./src/:/src/:ro # Infrastructure location
+    working_dir : /code/rundir  
+    env_file    : ./src/.env
+    command     : pytest -s --log-cli-level=INFO -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v
+    # command     : python3 /src/test_runner.py
+    
+  xrun:
+    image: __VERIF_EDA_IMAGE__
+    volumes:
+      - ./src/:/src/:ro # Infrastructure location
+    env_file : ./src/.env
+    command: pytest /src/process.py -v -s
+    networks:
+      - licnetwork
+      
+  sanity:
+    image: __OSS_SIM_IMAGE__
+    working_dir: /code/rundir/
+    command: >
+      sh -c "echo 'Compiling...'
+            iverilog -g2012 /code/rtl/*.sv /code/verif/*.sv
+            echo 'Executing...'
+            vvp a.out"
+
+networks:
+  licnetwork:
+      name: licnetwork
+      external: true

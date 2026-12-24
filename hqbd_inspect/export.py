@@ -25,6 +25,25 @@ def _field(obj: Any, name: str) -> int:
     return int(value or 0)
 
 
+#: Placeholder some gateway adapters put in a redacted thinking block when
+#: the original reasoning was replaced by a summary.
+_REDACTED_PLACEHOLDER = "skip/thought/signature/validator"
+
+
+def _reasoning_block_text(item) -> str:
+    """Return the readable text from one Inspect reasoning content block.
+
+    The Anthropic-compatible gateway used during testing returns thoughts as
+    redacted blocks whose readable text is in ``summary`` rather than
+    ``reasoning``.  Older responses put it directly in ``reasoning``.
+    """
+    reasoning = str(getattr(item, "reasoning", "") or "").strip()
+    summary = str(getattr(item, "summary", "") or "").strip()
+    if getattr(item, "redacted", False) or reasoning == _REDACTED_PLACEHOLDER:
+        return summary or "[redacted]"
+    return reasoning or summary or "[redacted]"
+
+
 def reasoning_text(sample) -> str:
     """Render every assistant reasoning block, keyed by message index."""
     parts: list[str] = []
@@ -38,9 +57,7 @@ def reasoning_text(sample) -> str:
         for item in content:
             if getattr(item, "type", None) != "reasoning":
                 continue
-            text = getattr(item, "reasoning", "") or ""
-            if getattr(item, "redacted", False):
-                text = "[redacted]"
+            text = _reasoning_block_text(item)
             if text.strip():
                 blocks.append(text.strip())
         if blocks:

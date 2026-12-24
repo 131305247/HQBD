@@ -6,9 +6,9 @@
     },
     "by_difficulty": {
       "easy": 356,
-      "hard": 110,
+      "hard": 116,
       "medium": 308,
-      "null": 515
+      "null": 509
     },
     "by_execution": {
       "agent": 677,
@@ -16,8 +16,8 @@
       "nonagent": 489
     },
     "by_runnable": {
-      "false": 516,
-      "true": 773
+      "false": 525,
+      "true": 764
     },
     "by_source": {
       "cvdp": 872,
@@ -31,28 +31,28 @@
       "nonagentic_code_generation": 489
     },
     "by_toolchain": {
-      "licensed_eda": 271,
+      "licensed_eda": 280,
       "none": 123,
-      "oss": 650,
+      "oss": 641,
       "vcs": 245
     }
   },
   "counts": {
-    "cvdp_agentic": 99,
-    "cvdp_agentic_eda": 61,
+    "cvdp_agentic": 92,
+    "cvdp_agentic_eda": 68,
     "cvdp_comprehension": 123,
-    "cvdp_heavy": 77,
-    "cvdp_heavy_eda": 23,
+    "cvdp_heavy": 75,
+    "cvdp_heavy_eda": 25,
     "cvdp_nonagentic": 302,
     "cvdp_nonagentic_eda": 187,
     "hwe": 172,
     "hwe_opentitan": 245
   },
-  "generated_at": "2026-12-14T09:58:54.271043+00:00",
+  "generated_at": "2026-12-24T03:52:31.819105+00:00",
   "non_runnable": {
     "by_split": {
-      "cvdp_agentic_eda": 61,
-      "cvdp_heavy_eda": 23,
+      "cvdp_agentic_eda": 68,
+      "cvdp_heavy_eda": 25,
       "cvdp_nonagentic_eda": 187,
       "hwe_opentitan": 245
     },
@@ -61,15 +61,15 @@
       "licensed_eda": "Cadence Xcelium (xrun) + IMC license; set up an image containing __VERIF_EDA_IMAGE__ and point compose at it before running",
       "vcs": "Synopsys VCS; the OpenTitan image was not published and must be built locally"
     },
-    "total": 516
+    "total": 525
   },
   "non_runnable_counts": {
-    "cvdp_agentic_eda": 61,
-    "cvdp_heavy_eda": 23,
+    "cvdp_agentic_eda": 68,
+    "cvdp_heavy_eda": 25,
     "cvdp_nonagentic_eda": 187,
     "hwe_opentitan": 245
   },
-  "non_runnable_total": 516,
+  "non_runnable_total": 525,
   "original_counts": {
     "cvdp_agentic": 160,
     "cvdp_comprehension": 123,
@@ -79,33 +79,33 @@
   },
   "original_total": 1289,
   "runnable_counts": {
-    "cvdp_agentic": 99,
+    "cvdp_agentic": 92,
     "cvdp_comprehension": 123,
-    "cvdp_heavy": 77,
+    "cvdp_heavy": 75,
     "cvdp_nonagentic": 302,
     "hwe": 172
   },
-  "runnable_total": 773,
+  "runnable_total": 764,
   "sources": {
     "extracted": "../原版数据集/extracted",
     "hqbd_v020": "../HQBD_agent_oss_v0.2.0"
   },
   "splits": {
     "cvdp_agentic": {
-      "bytes": 2704316,
-      "count": 99,
+      "bytes": 2571826,
+      "count": 92,
       "execution": "agent",
       "runnable": true,
-      "sha256": "79b3a7c5de1a5384bc4bded20ea0ae3105affa3234ea43df45a26a8574f38971",
+      "sha256": "efa1b8fe3833174271cfad5ec863111db4ec151badab3d01ded9295369bb3fa6",
       "task_type": "agentic_code_generation",
       "toolchain": "oss"
     },
     "cvdp_agentic_eda": {
-      "bytes": 1150333,
-      "count": 61,
+      "bytes": 1283325,
+      "count": 68,
       "execution": "agent",
       "runnable": false,
-      "sha256": "a316d210881319aa06552ab2a8463435a5a9e8a5010902fa81377c9cda5641bb",
+      "sha256": "fd89e76f78c347beb825160d1098d63dbc4675d01dd8a4eba6074e41f10b422a",
       "task_type": "agentic_code_generation",
       "toolchain": "licensed_eda"
     },
@@ -119,20 +119,20 @@
       "toolchain": "none"
     },
     "cvdp_heavy": {
-      "bytes": 282183,
-      "count": 77,
+      "bytes": 272143,
+      "count": 75,
       "execution": "agent",
       "runnable": true,
-      "sha256": "0580bf1b8f52e32f0e154b719e39c2e9a5071ad08ad355f86c61c1e2a6c9dfed",
+      "sha256": "d3fe262c5c702e2ac6f66cb63b1b4e7b79e342e5ed5a78d7882d2b1401741310",
       "task_type": "heavy_agentic_code_generation",
       "toolchain": "oss"
     },
     "cvdp_heavy_eda": {
-      "bytes": 83267,
-      "count": 23,
+      "bytes": 93307,
+      "count": 25,
       "execution": "agent",
       "runnable": false,
-      "sha256": "99711db7963a7b122ddc6c80358fb90a306757b83807670a7081d99d4bf356e7",
+      "sha256": "8717d2daf335562ee324f87ecb905ca0181f78cab2add51ec270dfe875d4d129",
       "task_type": "heavy_agentic_code_generation",
       "toolchain": "licensed_eda"
     },

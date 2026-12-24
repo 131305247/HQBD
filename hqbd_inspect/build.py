@@ -2,21 +2,19 @@
 
 All 1289 original tasks are registered and classified.
 
-Runnable on the OSS toolchain (773):
+Runnable on the OSS toolchain (764):
 
-  cvdp_agentic        99  CVDP v1.1.0 agentic, OSS simulator (92 open +
-                          7 commercial rows whose harness has an OSS service)
+  cvdp_agentic        92  CVDP v1.1.0 agentic, OSS simulator (original open set)
   hwe                172  HWE-bench, published images (no OpenTitan/VCS)
   cvdp_nonagentic    302  CVDP v1.1.0 non-agentic code generation, no commercial
   cvdp_comprehension 123  CVDP v1.1.0 non-agentic comprehension
-  cvdp_heavy          77  CVDP v1.1.0 heavy agentic (75 OSS + 2 commercial rows
-                          whose harness still has an open-source test service)
+  cvdp_heavy          75  CVDP v1.1.0 heavy agentic (original open set)
 
-Registered, classified, but not runnable here (516):
+Registered, classified, but not runnable here (525):
 
-  cvdp_agentic_eda     61  commercial CVDP agentic; licensed Cadence EDA verifier
+  cvdp_agentic_eda     68  commercial CVDP agentic; licensed Cadence EDA verifier
   cvdp_nonagentic_eda 187  commercial CVDP non-agentic; licensed Cadence EDA
-  cvdp_heavy_eda       23  commercial CVDP heavy; licensed Cadence EDA
+  cvdp_heavy_eda       25  commercial CVDP heavy; licensed Cadence EDA
   hwe_opentitan       245  OpenTitan HWE; Synopsys VCS
 
 The non-runnable splits keep their instruction, initial files and native
@@ -38,8 +36,6 @@ from typing import Any
 from . import paths
 from .harness import (
     harness_files,
-    service_command,
-    writable_services,
     write_harness,
 )
 from .util import (
@@ -309,7 +305,7 @@ def _compose_heavy(task_id: str) -> str:
     """Compose file for one heavy task.
 
     The bind sources are written relative to this file (``compose/heavy/``) so
-    the package can be moved or published without rewriting 77 YAML files.
+    the package can be moved or published without rewriting 75 YAML files.
     Docker Compose resolves relative host paths against the directory of the
     compose file, not the process cwd.
     """
@@ -460,54 +456,18 @@ def _agentic_task_id(row_id: str) -> str:
     return "cvdp__hqbd_" + row_id.removeprefix("cvdp_")
 
 
-def _supplementary_agentic(row: dict[str, Any]) -> dict[str, Any] | None:
-    """Materialise a runnable commercial row that v0.2.0 did not package.
-
-    v0.2.0's ``tasks/`` tree covers every open row, but a handful of
-    commercial rows still have an OSS simulator service in their harness.
-    Only those are buildable here; rows whose only verifier is a ``build``
-    service based on the licensed EDA image are skipped.
-    """
-    harness = harness_files(row.get("harness") or {})
-    services = writable_services(
-        harness.get("docker-compose.yml", ""), harness.get("Dockerfile", "")
-    )
-    if not any(service_command(service) for service in services):
-        return None
-
-    task_id = _agentic_task_id(str(row["id"]))
-    target = paths.material_dir("cvdp_agentic", task_id)
-    if target.exists():
-        shutil.rmtree(target)
-    context = {
-        str(k): str(v) for k, v in (row.get("context") or {}).items() if v is not None
-    }
-    for name, content in context.items():
-        write_text(target / "environment" / name, content)
-    system = str(row.get("system_message") or "").strip()
-    prompt = str(row.get("prompt") or "").strip()
-    instruction = (f"{system}\n\n{prompt}" if system else prompt) + AGENTIC_SUBMISSION_NOTE
-    write_text(target / "instruction.md", instruction)
-    write_harness(target, row.get("harness") or {})
-    return _agentic_record(
-        task_id=task_id,
-        categories=list(row.get("categories") or []),
-        image=paths.CVDP_IMAGE,
-        workdir="/code",
-        prompt=instruction,
-        context=context,
-        commercial=True,
-    )
-
-
 def build_cvdp_agentic(local: set[str]) -> list[dict[str, Any]]:
+    """Build the original non-commercial CVDP agentic set (92 tasks)."""
     records: list[dict[str, Any]] = []
-    packaged: set[str] = set()
-    commercial_ids = {
+    allowed = {
         _agentic_task_id(str(row["id"]))
-        for row in read_jsonl(CVDP_AGENTIC_COMMERCIAL)
+        for row in read_jsonl(CVDP_AGENTIC)
     }
     for task_dir in sorted((paths.HQBD_ROOT / "tasks").glob("cvdp__*")):
+        # v0.2.0's task tree contains a few commercial tasks as well; keep the
+        # split counts identical to the original *_no_commercial.jsonl file.
+        if task_dir.name not in allowed:
+            continue
         meta = _task_toml(task_dir / "task.toml")
         env = meta.get("environment", {})
         image = str(env.get("docker_image", paths.CVDP_IMAGE))
@@ -516,7 +476,6 @@ def build_cvdp_agentic(local: set[str]) -> list[dict[str, Any]]:
         _clean_copy(task_dir, target)
         context = read_tree(target / "environment")
         prompt = (target / "instruction.md").read_text(encoding="utf-8")
-        packaged.add(task_dir.name)
         records.append(
             _agentic_record(
                 task_id=task_dir.name,
@@ -525,34 +484,16 @@ def build_cvdp_agentic(local: set[str]) -> list[dict[str, Any]]:
                 workdir=workdir,
                 prompt=prompt,
                 context=context,
-                commercial=task_dir.name in commercial_ids,
+                commercial=False,
             )
         )
-
-    for row in read_jsonl(CVDP_AGENTIC_COMMERCIAL):
-        task_id = _agentic_task_id(str(row["id"]))
-        if task_id in packaged:
-            continue
-        record = _supplementary_agentic(row)
-        if record is not None:
-            records.append(record)
     return records
 
 
-def _is_oss_harness(harness: Any) -> bool:
-    files = harness_files(harness)
-    services = writable_services(
-        files.get("docker-compose.yml", ""), files.get("Dockerfile", "")
-    )
-    return any(service_command(service) for service in services)
-
-
 def build_cvdp_agentic_eda() -> list[dict[str, Any]]:
-    """Register commercial agentic rows whose verifier needs licensed EDA."""
+    """Register the original commercial agentic set (68 tasks)."""
     records: list[dict[str, Any]] = []
     for row in read_jsonl(CVDP_AGENTIC_COMMERCIAL):
-        if _is_oss_harness(row.get("harness") or {}):
-            continue  # already in cvdp_agentic
         task_id = _agentic_task_id(str(row["id"]))
         context = {
             str(k): str(v) for k, v in (row.get("context") or {}).items()
@@ -874,15 +815,11 @@ def _make_heavy_base(
 
 
 def build_heavy() -> list[dict[str, Any]]:
+    """Build the original non-commercial heavy agentic set (75 tasks)."""
     records: list[dict[str, Any]] = []
-    commercial_ids = {str(row["id"]) for row in read_jsonl(CVDP_HEAVY_COMMERCIAL)}
-    rows = read_jsonl(CVDP_HEAVY) + read_jsonl(CVDP_HEAVY_COMMERCIAL)
+    rows = read_jsonl(CVDP_HEAVY)
     cache = paths.WORKSPACES / "heavy_cache"
     for row in rows:
-        # A commercial ``xrun`` service with no OSS counterpart goes to
-        # cvdp_heavy_eda; it cannot run on the OSS image.
-        if not _is_oss_harness(row.get("harness") or {}):
-            continue
         task_id = f"cvdp_heavy__{row['id']}"
         _make_heavy_base(row, task_id, cache, paths.WORKSPACES / "heavy_base")
         mutable = paths.WORKSPACES / "heavy" / task_id
@@ -917,53 +854,55 @@ def build_heavy() -> list[dict[str, Any]]:
                 },
                 workspace=f"workspaces/heavy/{task_id}",
                 initial_workspace=f"workspaces/heavy_base/{task_id}",
-                commercial=str(row["id"]) in commercial_ids,
+                commercial=False,
             )
         )
     return records
 
 
+def _build_heavy_eda_record(
+    row: dict[str, Any], cache: Path
+) -> dict[str, Any]:
+    task_id = f"cvdp_heavy__{row['id']}"
+    _make_heavy_base(
+        row, task_id, cache, paths.WORKSPACES / "heavy_base_eda"
+    )
+    prompt = str(row.get("system_message") or "").strip()
+    if prompt:
+        prompt += "\n\n"
+    prompt += str(row.get("prompt") or "").strip() + SUBMISSION_NOTE
+    target = paths.material_dir("cvdp_heavy_eda", task_id)
+    if target.exists():
+        shutil.rmtree(target)
+    write_text(target / "instruction.md", prompt)
+    _write_native_harness(target, row.get("harness") or {})
+    return _record(
+        task_id=task_id,
+        split="cvdp_heavy_eda",
+        source="CVDP",
+        execution="agent",
+        categories=list(row.get("categories") or []),
+        image="",
+        workdir="/code",
+        compose="",
+        prompt=prompt,
+        context={},
+        verifier={
+            "mode": "licensed_eda",
+            "task_dir": f"materials/cvdp_heavy_eda/{task_id}",
+            "harness": "tests/native",
+        },
+        initial_workspace=f"workspaces/heavy_base_eda/{task_id}",
+        commercial=True,
+    )
+
+
 def build_heavy_eda() -> list[dict[str, Any]]:
-    """Register commercial heavy tasks and keep their initial workspace."""
+    """Register the original commercial heavy set (25 tasks)."""
     records: list[dict[str, Any]] = []
     cache = paths.WORKSPACES / "heavy_cache"
     for row in read_jsonl(CVDP_HEAVY_COMMERCIAL):
-        if _is_oss_harness(row.get("harness") or {}):
-            continue  # already runnable in cvdp_heavy
-        task_id = f"cvdp_heavy__{row['id']}"
-        _make_heavy_base(
-            row, task_id, cache, paths.WORKSPACES / "heavy_base_eda"
-        )
-        prompt = str(row.get("system_message") or "").strip()
-        if prompt:
-            prompt += "\n\n"
-        prompt += str(row.get("prompt") or "").strip() + SUBMISSION_NOTE
-        target = paths.material_dir("cvdp_heavy_eda", task_id)
-        if target.exists():
-            shutil.rmtree(target)
-        write_text(target / "instruction.md", prompt)
-        _write_native_harness(target, row.get("harness") or {})
-        records.append(
-            _record(
-                task_id=task_id,
-                split="cvdp_heavy_eda",
-                source="CVDP",
-                execution="agent",
-                categories=list(row.get("categories") or []),
-                image="",
-                workdir="/code",
-                compose="",
-                prompt=prompt,
-                context={},
-                verifier={
-                    "mode": "licensed_eda",
-                    "task_dir": f"materials/cvdp_heavy_eda/{task_id}",
-                    "harness": "tests/native",
-                },
-                initial_workspace=f"workspaces/heavy_base_eda/{task_id}",
-                commercial=True,
-            )
-        )
+        records.append(_build_heavy_eda_record(row, cache))
     return records
 
 
@@ -1030,7 +969,7 @@ def _original_counts() -> dict[str, int]:
     """Number of tasks in each original source group.
 
     The nine registered splits partition these five groups, e.g.
-    ``cvdp_agentic`` (99 runnable) + ``cvdp_agentic_eda`` (61) = 160.
+    ``cvdp_agentic`` (92 runnable) + ``cvdp_agentic_eda`` (68) = 160.
     """
     return {
         "cvdp_agentic": _line_count(CVDP_AGENTIC)
@@ -1053,42 +992,19 @@ def _count_by(rows: list[dict[str, Any]], field: str) -> dict[str, int]:
     return dict(sorted(counts.items()))
 
 
-def build_all(
-    only: list[str] | None = None,
-    *,
-    skip_heavy: bool = False,
-    limit: int | None = None,
-) -> dict[str, int]:
-    only = only or list(paths.ALL_SPLITS)
-    local = _local_images()
-    write_text(paths.COMPOSE / "cvdp.yaml", _compose_cvdp())
+def _prune_split_materials(split: str, records: list[dict[str, Any]]) -> None:
+    """Remove stale per-task material directories left by an earlier build."""
+    root = paths.MATERIALS / split
+    if not root.is_dir():
+        return
+    keep = {record["id"] for record in records}
+    for child in root.iterdir():
+        if child.is_dir() and child.name not in keep:
+            shutil.rmtree(child)
 
-    heavy_splits = {"cvdp_heavy", "cvdp_heavy_eda"}
-    builders = {
-        "cvdp_agentic": lambda: build_cvdp_agentic(local),
-        "hwe": lambda: build_hwe(local),
-        "cvdp_nonagentic": build_nonagentic,
-        "cvdp_comprehension": build_comprehension,
-        "cvdp_heavy": build_heavy,
-        "cvdp_agentic_eda": build_cvdp_agentic_eda,
-        "cvdp_nonagentic_eda": build_nonagentic_eda,
-        "cvdp_heavy_eda": build_heavy_eda,
-        "hwe_opentitan": build_hwe_opentitan,
-    }
-    counts: dict[str, int] = {}
-    for split in paths.ALL_SPLITS:
-        if split not in only or (skip_heavy and split in heavy_splits):
-            continue
-        records = builders[split]()
-        if limit:
-            records = records[:limit]
-        _validate(records)
-        write_jsonl(paths.split_path(split), records)
-        counts[split] = len(records)
-        print(f"{split}: {len(records)}")
 
-    # The manifest always describes every split present on disk, so rebuilding
-    # one split does not drop the others from the index.
+def write_manifest() -> dict[str, int]:
+    """Regenerate data/manifest.json from the JSONL files currently on disk."""
     manifest_counts: dict[str, int] = {}
     manifest_splits: dict[str, dict[str, Any]] = {}
     all_rows: list[dict[str, Any]] = []
@@ -1160,4 +1076,44 @@ def build_all(
     }
     write_json(paths.DATA / "manifest.json", manifest)
     print(f"total: {sum(manifest_counts.values())}")
+    return manifest_counts
+
+
+def build_all(
+    only: list[str] | None = None,
+    *,
+    skip_heavy: bool = False,
+    limit: int | None = None,
+) -> dict[str, int]:
+    only = only or list(paths.ALL_SPLITS)
+    local = _local_images()
+    write_text(paths.COMPOSE / "cvdp.yaml", _compose_cvdp())
+
+    heavy_splits = {"cvdp_heavy", "cvdp_heavy_eda"}
+    builders = {
+        "cvdp_agentic": lambda: build_cvdp_agentic(local),
+        "hwe": lambda: build_hwe(local),
+        "cvdp_nonagentic": build_nonagentic,
+        "cvdp_comprehension": build_comprehension,
+        "cvdp_heavy": build_heavy,
+        "cvdp_agentic_eda": build_cvdp_agentic_eda,
+        "cvdp_nonagentic_eda": build_nonagentic_eda,
+        "cvdp_heavy_eda": build_heavy_eda,
+        "hwe_opentitan": build_hwe_opentitan,
+    }
+    counts: dict[str, int] = {}
+    for split in paths.ALL_SPLITS:
+        if split not in only or (skip_heavy and split in heavy_splits):
+            continue
+        records = builders[split]()
+        if limit:
+            records = records[:limit]
+        _validate(records)
+        write_jsonl(paths.split_path(split), records)
+        _prune_split_materials(split, records)
+        counts[split] = len(records)
+        print(f"{split}: {len(records)}")
+
+    write_manifest()
     return counts
+
