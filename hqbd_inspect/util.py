@@ -66,7 +66,7 @@ def read_tree(root: Path) -> dict[str, str]:
         try:
             files[rel] = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
-            # Binary files are not part of a CVDP prompt context.
+            # Binary files are not part of a HQBD prompt context.
             continue
     return files
 

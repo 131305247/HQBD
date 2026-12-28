@@ -1,10 +1,15 @@
-"""Inspect ``Task`` definitions for the v0.2.3 splits.
+"""Inspect ``Task`` definitions for the four HQBD v0.2.3 classes.
 
-Splits that share one container image (CVDP agentic / non-agentic) use
-``compose/cvdp.yaml``.  Non-agentic sets it at the Task level; agentic and
-heavy put it on the ``Sample`` so heavy can use a per-task compose.  All
-identical sample configs are deduplicated by Inspect's sandbox startup, so
-the shared CVDP compose is still initialised only once.
+A class is the combination of two independent labels:
+
+* ``category``: ``agent`` or ``nonagent``
+* ``license``: ``commercial`` or ``nocommercial``
+
+Records marked ``runnable: false`` remain registered in ``tasks/<split>/<id>/``
+and keep their bundle files, but :func:`build_task` only executes runnable
+records.
+Non-agent non-commercial records mix generation and comprehension modes and
+are dispatched per sample; every runnable sample carries its own sandbox spec.
 """
 
 from __future__ import annotations
@@ -18,26 +23,15 @@ from inspect_ai.util import SandboxEnvironmentSpec
 
 from . import paths
 from .agents import create_agent_solvers
-from .scorers import harness_scorer, rubric_scorer
-from .solvers import (
-    comprehension_solve,
-    nonagent_solve,
-    reset_workspace,
-)
-from .util import read_jsonl
+from .dataset import load_split_rows
+from .scorers import harness_scorer, nonagent_scorer
+from .solvers import nonagent_dispatch, reset_workspace
 
 SPLIT_DESCRIPTIONS = {
-    # Runnable on the OSS toolchain.
-    "cvdp_agentic": "CVDP v1.1.0 agentic code generation (OSS simulator)",
-    "hwe": "HWE-bench published tasks (no OpenTitan/VCS)",
-    "cvdp_nonagentic": "CVDP v1.1.0 non-agentic code generation",
-    "cvdp_comprehension": "CVDP v1.1.0 non-agentic code comprehension",
-    "cvdp_heavy": "CVDP v1.1.0 heavy agentic code generation",
-    # Registered and classified, but requires licensed tools.
-    "cvdp_agentic_eda": "CVDP commercial agentic (licensed Cadence EDA required)",
-    "cvdp_nonagentic_eda": "CVDP commercial non-agentic (licensed Cadence EDA required)",
-    "cvdp_heavy_eda": "CVDP commercial heavy agentic (licensed Cadence EDA required)",
-    "hwe_opentitan": "OpenTitan HWE (Synopsys VCS required)",
+    "agent_nocommercial": "Agent tasks (runnable subset uses the OSS toolchain)",
+    "agent_commercial": "Agent tasks requiring a licensed/commercial toolchain",
+    "nonagent_nocommercial": "Non-agent generation + comprehension tasks (runnable on the OSS toolchain)",
+    "nonagent_commercial": "Non-agent tasks requiring a licensed/commercial toolchain",
 }
 
 
@@ -60,8 +54,7 @@ def _file_uri(contents: str) -> str:
 
 
 def _sample(record: dict[str, Any]) -> Sample:
-    execution = record["execution"]
-    if execution == "comprehension":
+    if record["mode"] == "comprehension":
         target = str(record.get("reference") or "")
         files: dict[str, str] = {}
     else:
@@ -80,18 +73,37 @@ def _sample(record: dict[str, Any]) -> Sample:
     )
 
 
-def _records(split: str, limit: int | None = None, ids: list[str] | None = None):
-    rows = read_jsonl(paths.split_path(split))
+def _records(
+    split: str,
+    limit: int | None = None,
+    ids: list[str] | None = None,
+    *,
+    include_nonrunnable: bool = False,
+):
+    rows = load_split_rows(split)
     if ids:
         wanted = set(ids)
-        rows = [row for row in rows if row["id"] in wanted]
-        missing = wanted - {row["id"] for row in rows}
+        selected = [row for row in rows if row["id"] in wanted]
+        missing = wanted - {row["id"] for row in selected}
         if missing:
             raise ValueError(f"unknown ids: {sorted(missing)}")
+        if not include_nonrunnable:
+            blocked = [row["id"] for row in selected if not row.get("runnable")]
+            if blocked:
+                raise ValueError(
+                    f"{split}: non-runnable ids (licensed/commercial toolchain): "
+                    f"{sorted(blocked)}"
+                )
+        rows = selected
+    elif not include_nonrunnable:
+        rows = [row for row in rows if row.get("runnable")]
     if limit is not None:
         rows = rows[:limit]
     if not rows:
-        raise ValueError(f"{split}: no samples (run build_dataset.py first)")
+        raise ValueError(
+            f"{split}: no runnable samples here; all records are registered but "
+            "need a licensed/commercial toolchain or an additional image"
+        )
     return rows
 
 
@@ -104,19 +116,19 @@ def build_task(
     agent_args: dict[str, Any] | None = None,
 ) -> Task:
     if split not in SPLIT_DESCRIPTIONS:
-        raise ValueError(f"unknown split {split!r}; choose from {sorted(SPLIT_DESCRIPTIONS)}")
-    if split in paths.NONRUNNABLE_SPLITS:
         raise ValueError(
-            f"{split}: registered but not runnable here; "
-            f"{SPLIT_DESCRIPTIONS[split]}. Run with --splits all to evaluate "
-            "the runnable splits and report these as skipped."
+            f"unknown split {split!r}; choose from {sorted(SPLIT_DESCRIPTIONS)}"
         )
     records = _records(split, limit=limit, ids=ids)
     samples = [_sample(record) for record in records]
-    execution = records[0]["execution"]
-    if any(record["execution"] != execution for record in records):
-        raise ValueError(f"{split}: mixed execution modes")
+    category = records[0]["category"]
+    license_label = records[0]["license"]
+    if any(record["category"] != category for record in records):
+        raise ValueError(f"{split}: mixed categories")
+    if any(record["license"] != license_label for record in records):
+        raise ValueError(f"{split}: mixed license labels")
 
+    all_rows = load_split_rows(split)
     common: dict[str, Any] = {
         "dataset": MemoryDataset(samples, name=f"hqbd_{split}"),
         "name": f"hqbd_{split}",
@@ -124,34 +136,27 @@ def build_task(
         "metadata": {
             "split": split,
             "description": SPLIT_DESCRIPTIONS[split],
-            "execution": execution,
-            "task_type": records[0].get("task_type"),
-            "toolchain": records[0].get("toolchain"),
+            "category": category,
+            "license": license_label,
             "runnable": True,
-            "agent": agent if execution == "agent" else None,
+            "registered_count": len(all_rows),
+            "runnable_count": len(records),
+            "agent": agent if category == "agent" else None,
         },
         "fail_on_error": False,
         "continue_on_fail": True,
     }
 
-    if execution == "comprehension":
+    if category == "agent":
         return Task(
-            solver=[comprehension_solve()],
-            scorer=rubric_scorer(),
-            **common,
-        )
-
-    if execution == "nonagent":
-        return Task(
-            solver=[nonagent_solve()],
+            solver=[reset_workspace(), *create_agent_solvers(agent, agent_args)],
             scorer=harness_scorer(),
-            sandbox=SandboxEnvironmentSpec("docker", str(paths.COMPOSE / "cvdp.yaml")),
             **common,
         )
 
     return Task(
-        solver=[reset_workspace(), *create_agent_solvers(agent, agent_args)],
-        scorer=harness_scorer(),
+        solver=[nonagent_dispatch()],
+        scorer=nonagent_scorer(),
         **common,
     )
 
@@ -164,16 +169,10 @@ def build_tasks(
     agent: str = "hqbd",
     agent_args: dict[str, Any] | None = None,
 ) -> list[Task]:
-    selected = list(splits) if splits is not None else list(paths.RUNNABLE_SPLITS)
+    selected = list(splits) if splits is not None else list(paths.SPLITS)
     unknown = set(selected) - set(SPLIT_DESCRIPTIONS)
     if unknown:
         raise ValueError(f"unknown splits: {sorted(unknown)}")
-    non_runnable = [s for s in selected if s in paths.NONRUNNABLE_SPLITS]
-    if non_runnable:
-        raise ValueError(
-            "build_tasks() only executes runnable splits; pass the runnable "
-            f"subset explicitly instead of {non_runnable}"
-        )
     return [
         build_task(
             split,

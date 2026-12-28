@@ -1,0 +1,43 @@
+agent=kimi-code model=configured-model judge=configured-model profile=configured-model
+hqbd_agent_nocommercial: 1 samples (Agent tasks (runnable subset uses the OSS toolchain))
+Running 1 tasks...
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+---------------------------------------------------------                       
+                                                                                
+
+[12/25/26 15:15:09] WARNING  sample=hqbd__lowrisc__ibex__1735     service.py:464
+                             Error handling sandbox service                     
+                             request: Error reading request                     
+                             '/var/tmp/sandbox-services/bridge_mo               
+                             del_service/proxy_YQwTz5cp8uroYPyewN               
+                             RVTd/requests/949ea4c6-f53b-4f23-97c               
+                             0-278fdd7ac611.json' for service                   
+                             bridge_model_service: cat:                         
+                             /var/tmp/sandbox-services/bridge_mod               
+                             el_service/proxy_YQwTz5cp8uroYPyewNR               
+                             VTd/requests/949ea4c6-f53b-4f23-97c0               
+                             -278fdd7ac611.json: No such file or                
+                             directory                                          
+                                                                                
+save_traj... | Steps:   1/1 100% | Samples:   0/  1 | mean:  n/a | docker:  0/ 1, subprocesses:  0/256, anthropic:  0/ 1 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+                                                                                
+total time:               0:14:59                                               
+configured-model  5,145,761 tokens [I: 1,924,393, CW: 0, CR: 3,076,992, 
+                        O: 144,376, R: 107,715]                                 
+harness_scorer                                                                  
+mean            1.000                                                           
+stderr          0.000                                                           
+Log:                                                                            
+logs/v023_2x2_matrix/ibex_1735/kimi-code/2026-12-25T07-09-58-00-00_hqbd-agent-nocomme…
+---------------------------------------------------------                       
+                                                                                
+hqbd_agent_nocommercial: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.3/logs/v023_2x2_matrix/ibex_1735/kimi-code/2026-12-25T07-09-58-00-00_hqbd-agent-nocommercial_nBbViDtKiJGne6tSZ4rBFL.eval
+AGENT_RC=0

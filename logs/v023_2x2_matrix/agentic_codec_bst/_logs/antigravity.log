@@ -1,0 +1,567 @@
+agent=antigravity model=configured-model judge=configured-model profile=configured-model
+hqbd_agent_nocommercial: 2 samples (Agent tasks (runnable subset uses the OSS toolchain))
+Running 1 tasks...
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (2 samples): configured-model                   
+max_connections: 2, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 2, dataset: hqbd_agent_nocommercial           
+---------------------------------------------------------                       
+                                                                                
+
+[12/25/26 14:59:50] WARNING  sample=hqbd__agentic_64b66b_codec_0001 util.py:2396
+                             Agent bridge routed a request for                  
+                             model 'gemini-3.6-flash' to the eval               
+                             model 'configured-model'. Add              
+                             'gemini-3.6-flash' to model_aliases to             
+                             route it to a model of your choice.                
+[12/25/26 14:59:59] WARNING  sample=hqbd__agentic_binary_search_tree run.py:3190
+                             _algorithms_0001                                   
+                             Sample error (id:                                  
+                             hqbd__agentic_binary_search_tree_algori            
+                             thms_0001, epoch: 1):                              
+                             RuntimeError('Antigravity SDK exited 1:            
+                             Traceback (most recent call last):\n               
+                             File                                               
+                             "/root/.antigravity-state/runner.py",              
+                             line 284, in <module>\n    main()\n                
+                             File                                               
+                             "/root/.antigravity-state/runner.py",              
+                             line 280, in main\n    anyio.run(run,              
+                             load_payload(Path(arguments.config)))\n            
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_core/_eventloop.py", line 83,              
+                             in run\n    return                                 
+                             async_backend.run(func, args, {},                  
+                             backend_options)\n                                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^            
+                             ^^^^^^^^^^^\n  File                                
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2621, in run\n    return                           
+                             runner.run(wrapper())\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/usr/lib/python3.12/asyncio/runners.py            
+                             ", line 118, in run\n    return                    
+                             self._loop.run_until_complete(task)\n              
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              
+                             File                                               
+                             "/usr/lib/python3.12/asyncio/base_event            
+                             s.py", line 687, in                                
+                             run_until_complete\n    return                     
+                             future.result()\n                                  
+                             ^^^^^^^^^^^^^^^\n  File                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2604, in wrapper\n    return await                 
+                             func(*args)\n                                      
+                             ^^^^^^^^^^^^^^^^^\n  File                          
+                             "/root/.antigravity-state/runner.py",              
+                             line 260, in run\n    final_text =                 
+                             await response.text()\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             906, in text\n    chunks = await                   
+                             self.resolve()\n                                   
+                             ^^^^^^^^^^^^^^^^^^^^\n  File                       
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             898, in resolve\n    return [chunk                 
+                             async for chunk in self.chunks]\n                  
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\            
+                             n  File                                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             852, in _chunks_gen\n    chunk = await             
+                             self._chunk_stream.__anext__()\n                   
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 190, in                           
+                             receive_chunks\n    async for step in              
+                             self.receive_steps():\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 169, in                           
+                             receive_steps\n    async for step in               
+                             self._connection.receive_steps():\n                
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/connections/local/l            
+                             ocal_connection.py", line 315, in                  
+                             receive_steps\n    raise                           
+                             types.AntigravityConnectionError(\ngoog            
+                             le.antigravity.types.AntigravityConnect            
+                             ionError: Agent execution terminated               
+                             due to error. ("request failed (code               
+                             400): 400 [上游 deepseek 报错] The                 
+                             `reasoning_content` in the thinking                
+                             mode must be passed back to the API.               
+                             (request_id:                                       
+                             fc9b75cc-bea3-4aef-be4a-3a90d10a17c5)              
+                             (path: /v1/messages, type:                         
+                             invalid_request_error)")')). Sample                
+                             will be retried.                                   
+[12/25/26 15:00:01] WARNING  sample=hqbd__agentic_64b66b_codec_0001  run.py:3190
+                             Sample error (id:                                  
+                             hqbd__agentic_64b66b_codec_0001, epoch:            
+                             1): RuntimeError('Antigravity SDK                  
+                             exited 1: Traceback (most recent call              
+                             last):\n  File                                     
+                             "/root/.antigravity-state/runner.py",              
+                             line 284, in <module>\n    main()\n                
+                             File                                               
+                             "/root/.antigravity-state/runner.py",              
+                             line 280, in main\n    anyio.run(run,              
+                             load_payload(Path(arguments.config)))\n            
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_core/_eventloop.py", line 83,              
+                             in run\n    return                                 
+                             async_backend.run(func, args, {},                  
+                             backend_options)\n                                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^            
+                             ^^^^^^^^^^^\n  File                                
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2621, in run\n    return                           
+                             runner.run(wrapper())\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/usr/lib/python3.12/asyncio/runners.py            
+                             ", line 118, in run\n    return                    
+                             self._loop.run_until_complete(task)\n              
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              
+                             File                                               
+                             "/usr/lib/python3.12/asyncio/base_event            
+                             s.py", line 687, in                                
+                             run_until_complete\n    return                     
+                             future.result()\n                                  
+                             ^^^^^^^^^^^^^^^\n  File                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2604, in wrapper\n    return await                 
+                             func(*args)\n                                      
+                             ^^^^^^^^^^^^^^^^^\n  File                          
+                             "/root/.antigravity-state/runner.py",              
+                             line 260, in run\n    final_text =                 
+                             await response.text()\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             906, in text\n    chunks = await                   
+                             self.resolve()\n                                   
+                             ^^^^^^^^^^^^^^^^^^^^\n  File                       
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             898, in resolve\n    return [chunk                 
+                             async for chunk in self.chunks]\n                  
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\            
+                             n  File                                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             852, in _chunks_gen\n    chunk = await             
+                             self._chunk_stream.__anext__()\n                   
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 190, in                           
+                             receive_chunks\n    async for step in              
+                             self.receive_steps():\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 169, in                           
+                             receive_steps\n    async for step in               
+                             self._connection.receive_steps():\n                
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/connections/local/l            
+                             ocal_connection.py", line 315, in                  
+                             receive_steps\n    raise                           
+                             types.AntigravityConnectionError(\ngoog            
+                             le.antigravity.types.AntigravityConnect            
+                             ionError: Agent execution terminated               
+                             due to error. ("request failed (code               
+                             400): 400 [上游 deepseek 报错] The                 
+                             `reasoning_content` in the thinking                
+                             mode must be passed back to the API.               
+                             (request_id:                                       
+                             49d47cb9-5ac9-41c0-9644-45cb59027eac)              
+                             (path: /v1/messages, type:                         
+                             invalid_request_error)")')). Sample                
+                             will be retried.                                   
+[12/25/26 15:00:30] WARNING  sample=hqbd__agentic_binary_search_tree run.py:3190
+                             _algorithms_0001                                   
+                             Sample error (id:                                  
+                             hqbd__agentic_binary_search_tree_algori            
+                             thms_0001, epoch: 1):                              
+                             RuntimeError('Antigravity SDK exited 1:            
+                             Traceback (most recent call last):\n               
+                             File                                               
+                             "/root/.antigravity-state/runner.py",              
+                             line 284, in <module>\n    main()\n                
+                             File                                               
+                             "/root/.antigravity-state/runner.py",              
+                             line 280, in main\n    anyio.run(run,              
+                             load_payload(Path(arguments.config)))\n            
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_core/_eventloop.py", line 83,              
+                             in run\n    return                                 
+                             async_backend.run(func, args, {},                  
+                             backend_options)\n                                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^            
+                             ^^^^^^^^^^^\n  File                                
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2621, in run\n    return                           
+                             runner.run(wrapper())\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/usr/lib/python3.12/asyncio/runners.py            
+                             ", line 118, in run\n    return                    
+                             self._loop.run_until_complete(task)\n              
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              
+                             File                                               
+                             "/usr/lib/python3.12/asyncio/base_event            
+                             s.py", line 687, in                                
+                             run_until_complete\n    return                     
+                             future.result()\n                                  
+                             ^^^^^^^^^^^^^^^\n  File                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2604, in wrapper\n    return await                 
+                             func(*args)\n                                      
+                             ^^^^^^^^^^^^^^^^^\n  File                          
+                             "/root/.antigravity-state/runner.py",              
+                             line 260, in run\n    final_text =                 
+                             await response.text()\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             906, in text\n    chunks = await                   
+                             self.resolve()\n                                   
+                             ^^^^^^^^^^^^^^^^^^^^\n  File                       
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             898, in resolve\n    return [chunk                 
+                             async for chunk in self.chunks]\n                  
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\            
+                             n  File                                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             852, in _chunks_gen\n    chunk = await             
+                             self._chunk_stream.__anext__()\n                   
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 190, in                           
+                             receive_chunks\n    async for step in              
+                             self.receive_steps():\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 169, in                           
+                             receive_steps\n    async for step in               
+                             self._connection.receive_steps():\n                
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/connections/local/l            
+                             ocal_connection.py", line 315, in                  
+                             receive_steps\n    raise                           
+                             types.AntigravityConnectionError(\ngoog            
+                             le.antigravity.types.AntigravityConnect            
+                             ionError: Agent execution terminated               
+                             due to error. ("request failed (code               
+                             400): 400 [上游 deepseek 报错] The                 
+                             `reasoning_content` in the thinking                
+                             mode must be passed back to the API.               
+                             (request_id:                                       
+                             0dda7556-7ede-4ec1-88f7-660e14fa7f43)              
+                             (path: /v1/messages, type:                         
+                             invalid_request_error)")')). Sample                
+                             will be retried.                                   
+[12/25/26 15:00:32] WARNING  sample=hqbd__agentic_64b66b_codec_0001  run.py:3190
+                             Sample error (id:                                  
+                             hqbd__agentic_64b66b_codec_0001, epoch:            
+                             1): RuntimeError('Antigravity SDK                  
+                             exited 1: Traceback (most recent call              
+                             last):\n  File                                     
+                             "/root/.antigravity-state/runner.py",              
+                             line 284, in <module>\n    main()\n                
+                             File                                               
+                             "/root/.antigravity-state/runner.py",              
+                             line 280, in main\n    anyio.run(run,              
+                             load_payload(Path(arguments.config)))\n            
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_core/_eventloop.py", line 83,              
+                             in run\n    return                                 
+                             async_backend.run(func, args, {},                  
+                             backend_options)\n                                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^            
+                             ^^^^^^^^^^^\n  File                                
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2621, in run\n    return                           
+                             runner.run(wrapper())\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/usr/lib/python3.12/asyncio/runners.py            
+                             ", line 118, in run\n    return                    
+                             self._loop.run_until_complete(task)\n              
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              
+                             File                                               
+                             "/usr/lib/python3.12/asyncio/base_event            
+                             s.py", line 687, in                                
+                             run_until_complete\n    return                     
+                             future.result()\n                                  
+                             ^^^^^^^^^^^^^^^\n  File                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2604, in wrapper\n    return await                 
+                             func(*args)\n                                      
+                             ^^^^^^^^^^^^^^^^^\n  File                          
+                             "/root/.antigravity-state/runner.py",              
+                             line 260, in run\n    final_text =                 
+                             await response.text()\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             906, in text\n    chunks = await                   
+                             self.resolve()\n                                   
+                             ^^^^^^^^^^^^^^^^^^^^\n  File                       
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             898, in resolve\n    return [chunk                 
+                             async for chunk in self.chunks]\n                  
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\            
+                             n  File                                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             852, in _chunks_gen\n    chunk = await             
+                             self._chunk_stream.__anext__()\n                   
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 190, in                           
+                             receive_chunks\n    async for step in              
+                             self.receive_steps():\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 169, in                           
+                             receive_steps\n    async for step in               
+                             self._connection.receive_steps():\n                
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/connections/local/l            
+                             ocal_connection.py", line 315, in                  
+                             receive_steps\n    raise                           
+                             types.AntigravityConnectionError(\ngoog            
+                             le.antigravity.types.AntigravityConnect            
+                             ionError: Agent execution terminated               
+                             due to error. ("request failed (code               
+                             400): 400 [上游 deepseek 报错] The                 
+                             `reasoning_content` in the thinking                
+                             mode must be passed back to the API.               
+                             (request_id:                                       
+                             2587dfca-942d-449a-9356-10e5987e7529)              
+                             (path: /v1/messages, type:                         
+                             invalid_request_error)")')). Sample                
+                             will be retried.                                   
+[12/25/26 15:01:16] WARNING  sample=hqbd__agentic_binary_search_tree run.py:3190
+                             _algorithms_0001                                   
+                             Sample error (id:                                  
+                             hqbd__agentic_binary_search_tree_algori            
+                             thms_0001, epoch: 1):                              
+                             RuntimeError('Antigravity SDK exited 1:            
+                             Traceback (most recent call last):\n               
+                             File                                               
+                             "/root/.antigravity-state/runner.py",              
+                             line 284, in <module>\n    main()\n                
+                             File                                               
+                             "/root/.antigravity-state/runner.py",              
+                             line 280, in main\n    anyio.run(run,              
+                             load_payload(Path(arguments.config)))\n            
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_core/_eventloop.py", line 83,              
+                             in run\n    return                                 
+                             async_backend.run(func, args, {},                  
+                             backend_options)\n                                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^            
+                             ^^^^^^^^^^^\n  File                                
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2621, in run\n    return                           
+                             runner.run(wrapper())\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/usr/lib/python3.12/asyncio/runners.py            
+                             ", line 118, in run\n    return                    
+                             self._loop.run_until_complete(task)\n              
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              
+                             File                                               
+                             "/usr/lib/python3.12/asyncio/base_event            
+                             s.py", line 687, in                                
+                             run_until_complete\n    return                     
+                             future.result()\n                                  
+                             ^^^^^^^^^^^^^^^\n  File                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2604, in wrapper\n    return await                 
+                             func(*args)\n                                      
+                             ^^^^^^^^^^^^^^^^^\n  File                          
+                             "/root/.antigravity-state/runner.py",              
+                             line 260, in run\n    final_text =                 
+                             await response.text()\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             906, in text\n    chunks = await                   
+                             self.resolve()\n                                   
+                             ^^^^^^^^^^^^^^^^^^^^\n  File                       
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             898, in resolve\n    return [chunk                 
+                             async for chunk in self.chunks]\n                  
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\            
+                             n  File                                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             852, in _chunks_gen\n    chunk = await             
+                             self._chunk_stream.__anext__()\n                   
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 190, in                           
+                             receive_chunks\n    async for step in              
+                             self.receive_steps():\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 169, in                           
+                             receive_steps\n    async for step in               
+                             self._connection.receive_steps():\n                
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/connections/local/l            
+                             ocal_connection.py", line 315, in                  
+                             receive_steps\n    raise                           
+                             types.AntigravityConnectionError(\ngoog            
+                             le.antigravity.types.AntigravityConnect            
+                             ionError: Agent execution terminated               
+                             due to error. ("request failed (code               
+                             400): 400 [上游 deepseek 报错] The                 
+                             `reasoning_content` in the thinking                
+                             mode must be passed back to the API.               
+                             (request_id:                                       
+                             509b190e-39b4-4de4-825f-b277f186a6b7)              
+                             (path: /v1/messages, type:                         
+                             invalid_request_error)")'))                        
+save_traj... | Steps:   1/2  50% | Samples:   0/  2 | mean:  n/a | docker:  1/ 2, subprocesses:  0/256, anthropic:  0/ 2 | HTTP retries: 0
+[12/25/26 15:01:19] WARNING  sample=hqbd__agentic_64b66b_codec_0001  run.py:3190
+                             Sample error (id:                                  
+                             hqbd__agentic_64b66b_codec_0001, epoch:            
+                             1): RuntimeError('Antigravity SDK                  
+                             exited 1: Traceback (most recent call              
+                             last):\n  File                                     
+                             "/root/.antigravity-state/runner.py",              
+                             line 284, in <module>\n    main()\n                
+                             File                                               
+                             "/root/.antigravity-state/runner.py",              
+                             line 280, in main\n    anyio.run(run,              
+                             load_payload(Path(arguments.config)))\n            
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_core/_eventloop.py", line 83,              
+                             in run\n    return                                 
+                             async_backend.run(func, args, {},                  
+                             backend_options)\n                                 
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^            
+                             ^^^^^^^^^^^\n  File                                
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2621, in run\n    return                           
+                             runner.run(wrapper())\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/usr/lib/python3.12/asyncio/runners.py            
+                             ", line 118, in run\n    return                    
+                             self._loop.run_until_complete(task)\n              
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n              
+                             File                                               
+                             "/usr/lib/python3.12/asyncio/base_event            
+                             s.py", line 687, in                                
+                             run_until_complete\n    return                     
+                             future.result()\n                                  
+                             ^^^^^^^^^^^^^^^\n  File                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /anyio/_backends/_asyncio.py", line                
+                             2604, in wrapper\n    return await                 
+                             func(*args)\n                                      
+                             ^^^^^^^^^^^^^^^^^\n  File                          
+                             "/root/.antigravity-state/runner.py",              
+                             line 260, in run\n    final_text =                 
+                             await response.text()\n                            
+                             ^^^^^^^^^^^^^^^^^^^^^\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             906, in text\n    chunks = await                   
+                             self.resolve()\n                                   
+                             ^^^^^^^^^^^^^^^^^^^^\n  File                       
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             898, in resolve\n    return [chunk                 
+                             async for chunk in self.chunks]\n                  
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\            
+                             n  File                                            
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/types.py", line                
+                             852, in _chunks_gen\n    chunk = await             
+                             self._chunk_stream.__anext__()\n                   
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 190, in                           
+                             receive_chunks\n    async for step in              
+                             self.receive_steps():\n  File                      
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/conversation/conver            
+                             sation.py", line 169, in                           
+                             receive_steps\n    async for step in               
+                             self._connection.receive_steps():\n                
+                             File                                               
+                             "/opt/venv/lib/python3.12/site-packages            
+                             /google/antigravity/connections/local/l            
+                             ocal_connection.py", line 315, in                  
+                             receive_steps\n    raise                           
+                             types.AntigravityConnectionError(\ngoog            
+                             le.antigravity.types.AntigravityConnect            
+                             ionError: Agent execution terminated               
+                             due to error. ("request failed (code               
+                             400): 400 [上游 deepseek 报错] The                 
+                             `reasoning_content` in the thinking                
+                             mode must be passed back to the API.               
+                             (request_id:                                       
+                             0b55cece-0436-436d-9608-7ea8426082c2)              
+                             (path: /v1/messages, type:                         
+                             invalid_request_error)")'))                        
+save_traj... | Steps:   2/2 100% | Samples:   0/  2 | mean:  n/a | docker:  0/ 2, subprocesses:  0/256, anthropic:  0/ 2 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (2 samples): configured-model                   
+max_connections: 2, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 2, dataset: hqbd_agent_nocommercial           
+                                                                                
+total time:               0:02:09                                               
+configured-model  30,422 tokens [I: 28,280, CW: 0, CR: 640, O: 1,502, R:
+                        578]                                                    
+                                                                                
+WARNING: 2 of 2 executed samples (100%) had errors and were not scored.         
+Log:                                                                            
+logs/v023_2x2_matrix/agentic_codec_bst/antigravity/2026-12-25T06-59-11-00-00_hqbd-agent-noco…
+---------------------------------------------------------                       
+                                                                                
+hqbd_agent_nocommercial: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.3/logs/v023_2x2_matrix/agentic_codec_bst/antigravity/2026-12-25T06-59-11-00-00_hqbd-agent-nocommercial_mRbbHcA4YZDd2ToWsJ9PVX.eval
+AGENT_RC=0

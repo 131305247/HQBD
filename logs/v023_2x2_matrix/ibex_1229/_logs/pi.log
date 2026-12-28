@@ -1,0 +1,30 @@
+agent=pi model=configured-model judge=configured-model profile=configured-model
+hqbd_agent_nocommercial: 1 samples (Agent tasks (runnable subset uses the OSS toolchain))
+Running 1 tasks...
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+---------------------------------------------------------                       
+                                                                                
+Service default: using local image 'hqbd/local-agents/ibex-1229:v1'.
+
+save_traj... | Steps:   1/1 100% | Samples:   0/  1 | mean:  n/a | docker:  0/ 1, subprocesses:  0/256, anthropic:  0/ 1 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+                                                                                
+total time:               0:02:05                                               
+configured-model  496,924 tokens [I: 465,406, CW: 0, CR: 24,704, O:     
+                        6,814, R: 3,664]                                        
+harness_scorer                                                                  
+mean            1.000                                                           
+stderr          0.000                                                           
+Log:                                                                            
+logs/v023_2x2_matrix/ibex_1229/pi/2026-12-25T07-14-50-00-00_hqbd-agent-nocommerc…
+---------------------------------------------------------                       
+                                                                                
+hqbd_agent_nocommercial: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.3/logs/v023_2x2_matrix/ibex_1229/pi/2026-12-25T07-14-50-00-00_hqbd-agent-nocommercial_ibqaKnbY2Gx7W4PtmTE6nL.eval
+AGENT_RC=0

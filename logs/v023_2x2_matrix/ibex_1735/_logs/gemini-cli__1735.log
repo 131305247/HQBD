@@ -1,0 +1,42 @@
+agent=gemini-cli model=configured-model judge=configured-model profile=configured-model
+hqbd_agent_nocommercial: 1 samples (Agent tasks (runnable subset uses the OSS toolchain))
+Running 1 tasks...
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+---------------------------------------------------------                       
+                                                                                
+
+[12/25/26 15:00:08] WARNING  sample=hqbd__lowrisc__ibex__1735       util.py:2396
+                             Agent bridge routed a request for                  
+                             model 'gemini-2.5-pro' to the eval                 
+                             model 'configured-model'. Add              
+                             'gemini-2.5-pro' to model_aliases to               
+                             route it to a model of your choice.                
+[12/25/26 15:04:18] WARNING  sample=hqbd__lowrisc__ibex__1735       util.py:2396
+                             Agent bridge routed a request for                  
+                             model 'gemini-3-flash-preview' to the              
+                             eval model 'configured-model'.             
+                             Add 'gemini-3-flash-preview' to                    
+                             model_aliases to route it to a model               
+                             of your choice.                                    
+save_traj... | Steps:   1/1 100% | Samples:   0/  1 | mean:  n/a | docker:  0/ 1, subprocesses:  0/256, anthropic:  0/ 1 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+                                                                                
+total time:               0:10:02                                               
+configured-model  7,355,941 tokens [I: 263,110, CW: 0, CR: 7,036,672, O:
+                        56,159, R: 42,050]                                      
+harness_scorer                                                                  
+mean            1.000                                                           
+stderr          0.000                                                           
+Log:                                                                            
+logs/v023_2x2_matrix/ibex_1735/gemini-cli/2026-12-25T06-59-45-00-00_hqbd-agent-nocomm…
+---------------------------------------------------------                       
+                                                                                
+hqbd_agent_nocommercial: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.3/logs/v023_2x2_matrix/ibex_1735/gemini-cli/2026-12-25T06-59-45-00-00_hqbd-agent-nocommercial_THGW9b9R7HFqvaSYiNX6Qn.eval
+AGENT_RC=0

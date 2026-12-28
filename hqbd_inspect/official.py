@@ -2,9 +2,9 @@
 
 Use these with the standard ``inspect`` CLI, for example:
 
-    PYTHONPATH=. .venv/bin/inspect eval hqbd_inspect/official.py@cvdp_agentic \
+    PYTHONPATH=. .venv/bin/inspect eval hqbd_inspect/official.py@agent_nocommercial \
         -T agent=claude-code --model anthropic/<model>
-    PYTHONPATH=. .venv/bin/inspect eval hqbd_inspect/official.py@cvdp_agentic \
+    PYTHONPATH=. .venv/bin/inspect eval hqbd_inspect/official.py@agent_nocommercial \
         --solver hqbd_inspect/official.py@hqbd_claude_code_agent
 
 Credentials are read by ``run_inspect.py`` (or export ANTHROPIC_* yourself).
@@ -24,8 +24,12 @@ from inspect_ai import Task, task
 from inspect_ai.solver import Solver, chain, solver
 
 from hqbd_inspect.agents import create_agent_solvers
+from hqbd_inspect.compat import install_anthropic_thinking_compat
 from hqbd_inspect.solvers import reset_workspace
 from hqbd_inspect.tasks import build_task
+
+# Required when the Inspect CLI runs in its own process (run_inspect.py execs it).
+install_anthropic_thinking_compat()
 
 
 def _agent_chain(agent: str = "hqbd") -> Solver:
@@ -33,33 +37,27 @@ def _agent_chain(agent: str = "hqbd") -> Solver:
 
 
 @task
-def cvdp_agentic(agent: str = "hqbd") -> Task:
-    """CVDP v1.1.0 agentic code generation (OSS simulator)."""
-    return build_task("cvdp_agentic", agent=agent)
+def agent_nocommercial(agent: str = "hqbd") -> Task:
+    """Agent tasks in the non-commercial class."""
+    return build_task("agent_nocommercial", agent=agent)
 
 
 @task
-def hwe(agent: str = "hqbd") -> Task:
-    """HWE-bench published tasks (no OpenTitan/VCS)."""
-    return build_task("hwe", agent=agent)
+def agent_commercial(agent: str = "hqbd") -> Task:
+    """Agent tasks in the commercial class (no runnable sample in this image)."""
+    return build_task("agent_commercial", agent=agent)
 
 
 @task
-def cvdp_heavy(agent: str = "hqbd") -> Task:
-    """CVDP v1.1.0 heavy agentic code generation."""
-    return build_task("cvdp_heavy", agent=agent)
+def nonagent_nocommercial() -> Task:
+    """Non-agent generation + comprehension tasks in the non-commercial class."""
+    return build_task("nonagent_nocommercial")
 
 
 @task
-def cvdp_nonagentic() -> Task:
-    """CVDP v1.1.0 non-agentic code generation."""
-    return build_task("cvdp_nonagentic")
-
-
-@task
-def cvdp_comprehension() -> Task:
-    """CVDP v1.1.0 non-agentic code comprehension."""
-    return build_task("cvdp_comprehension")
+def nonagent_commercial() -> Task:
+    """Non-agent tasks in the commercial class (no runnable sample in this image)."""
+    return build_task("nonagent_commercial")
 
 
 @solver

@@ -42,7 +42,7 @@ Harbor 的 Trial 天然假设“有一个 agent 在环境里多轮操作”。�
 `oracle` 也只是不调用模型的特殊 agent，不能用一次普通模型调用直接产出文件。
 Inspect 的 `Solver` 没有这个假设：单次生成、无工具、无 sandbox 都是合法形态。
 
-对 CVDP 的 nonagentic 和 comprehension 题，这一点很关键：在 Inspect 里就是一次
+对 HQBD 的 nonagentic 和 comprehension 题，这一点很关键：在 Inspect 里就是一次
 `generate()`；在 Harbor 里要么包一个伪 agent，要么改 adapter，评分语义也会被
 agent 循环干扰。
 
@@ -63,8 +63,9 @@ Harbor 是“一个任务一个目录 + TOML”，偏声明式，适合把任务
 是“Python 里构造 Task/Dataset”，偏编程式，适合从 JSONL、数据库或任意函数动态
 生成 sample。
 
-HQBD（v0.2.2 起）把 Harbor 风格的任务目录转换成 JSONL + `materials/`，再用
-Inspect 的 `Task`/`Sample` 驱动。运行时不再需要 Harbor。v0.2.3 进一步改用
+HQBD（v0.2.2 起）把 Harbor 风格的任务目录转换成 JSONL/题目包，再用
+Inspect 的 `Task`/`Sample` 驱动。运行时不再需要 Harbor。v0.2.3 进一步改为
+`tasks/<split>/<id>/` 自包含题目包 + `config/hqbd.yaml` 统一配置，并改用
 官方 `inspect eval` 入口与官方 agent 组件，仍不依赖 `inspect-harbor`。
 
 ### 3.4 评分位置和隔离方式不同
@@ -86,11 +87,11 @@ Harbor 原生支持多阶段任务、每阶段独立 verifier 环境和 skill �
 
 v0.2.3 已经不依赖 Harbor：
 
-- 五种可运行形态全部落地：agentic 92、HWE 172、nonagentic 302、comprehension
-  123、heavy 75；另有 525 道非运行题以 `runnable: false` 登记并保留原生
-  harness（EDA 280、VCS 245），数据口径为 1289 道全部登记；
-- CVDP 的 compose verifier 被转成容器内 `test.sh`，HWE 的原生 `test.sh` 原样
-  使用；
+- 1289 道题按 agent/nonagent 与 commercial/nocommercial 两个维度分为四类；
+  764 道可在开源工具链运行，525 道以 `runnable: false` 登记并保留原生
+  harness（商业 EDA 280、VCS 245）；
+- 需要商业 EDA 的题在 `verifier` 中保留原始 harness 描述；开源题直接使用材料中的
+  `test.sh`；
 - 评分仍在容器销毁前完成，隐藏测试仍然只在 agent 结束后上传；
 - 没有 `message_limit`/`token_limit`/`time_limit`/`working_limit`；
 - 运行结果、token 用量、每题产物由 `.eval` + `runs/` 保存；
@@ -98,7 +99,7 @@ v0.2.3 已经不依赖 Harbor：
   `inspect-swe==0.3.5`），并通过 `hqbd_inspect/official.py` 暴露标准
   `inspect eval` 入口。
 
-对本项目的“统一跑 CVDP + HWE、保留原生 harness、支持非 agent 题”这个目标，
+对本项目的“统一跑全部 HQBD 题、保留原生 harness、支持非 agent 题”这个目标，
 Inspect 已经覆盖 Harbor 的那部分能力。
 
 ### 4.2 不能完全取代的场景

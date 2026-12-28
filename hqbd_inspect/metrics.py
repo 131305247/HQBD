@@ -1,8 +1,8 @@
-"""BLEU / ROUGE-2 matching CVDP's ``src/subjective.py``.
+"""BLEU / ROUGE-2 matching HQBD's ``src/subjective.py``.
 
 ``nltk`` is not installed on this host, so BLEU-2 is implemented directly:
 clipped n-gram precision with the standard brevity penalty and uniform
-weights.  ROUGE is the n-gram recall used by CVDP.
+weights.  ROUGE is the n-gram recall used by HQBD.
 """
 
 from __future__ import annotations

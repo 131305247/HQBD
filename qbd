@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Unified HQBD v0.2.3 CLI. Usage: ./qbd --help
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY="${HQBD_PYTHON:-$HERE/.venv/bin/python}"
+if [ ! -x "$PY" ]; then
+    PY="${PYTHON:-python3}"
+fi
+export PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PY" -m hqbd_inspect.cli "$@"

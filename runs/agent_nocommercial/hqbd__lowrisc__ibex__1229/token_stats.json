@@ -1,0 +1,23 @@
+{
+  "sample_id": "hqbd__lowrisc__ibex__1229",
+  "split": "agent_nocommercial",
+  "task": "hqbd_agent_nocommercial",
+  "models": {
+    "configured-model": {
+      "input_tokens": 1429230,
+      "output_tokens": 40265,
+      "total_tokens": 2433079,
+      "input_tokens_cache_read": 963584,
+      "input_tokens_cache_write": 0,
+      "reasoning_tokens": 31478
+    }
+  },
+  "totals": {
+    "input_tokens": 1429230,
+    "output_tokens": 40265,
+    "total_tokens": 2433079,
+    "input_tokens_cache_read": 963584,
+    "input_tokens_cache_write": 0,
+    "reasoning_tokens": 31478
+  }
+}

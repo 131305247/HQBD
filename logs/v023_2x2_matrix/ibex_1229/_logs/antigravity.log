@@ -1,0 +1,580 @@
+agent=antigravity model=configured-model judge=configured-model profile=configured-model
+hqbd_agent_nocommercial: 1 samples (Agent tasks (runnable subset uses the OSS toolchain))
+Running 1 tasks...
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 1, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+---------------------------------------------------------                       
+                                                                                
+Service default: using local image 'hqbd/local-agents/ibex-1229:v1'.
+
+[12/25/26 15:17:07] WARNING  sample=hqbd__lowrisc__ibex__1229       util.py:2396
+                             Agent bridge routed a request for                  
+                             model 'gemini-3.6-flash' to the eval               
+                             model 'configured-model'. Add              
+                             'gemini-3.6-flash' to model_aliases to             
+                             route it to a model of your choice.                
+[12/25/26 15:18:32] WARNING  sample=hqbd__lowrisc__ibex__1229      logger.py:279
+                             Denied host tool call 'tools/bash':                
+                             the model did not propose it in a                  
+                             bridged generation (or its proposal                
+                             has already executed). An agent that               
+                             calls host tools from code the model               
+                             writes (Codex CLI in code mode) can                
+                             never match a proposal; set                        
+                             require_proposal=False on the                      
+                             existing BridgedToolsSpec for server               
+                             'tools' for such an agent.                         
+                    WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:19:06] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:19:08] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:19:10] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:19:26] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:19:35] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:19:46] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:19:50] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:20:10] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:20:19] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:20:28] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:21:15] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+[12/25/26 15:21:20] WARNING  sample=hqbd__lowrisc__ibex__1229     service.py:646
+                             Error calling sandbox service method               
+                             call_tool: Host tool call                          
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+                             Traceback (most recent call last):                 
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/util               
+                             /_sandbox/service.py", line 602, in                
+                             _handle_request                                    
+                                 request_file, request_id, await                
+                             method(**params)                                   
+                                                           ^^^^^^               
+                             ^^^^^^^^^^^^^^^^                                   
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/service.py", line                
+                             375, in execute                                    
+                                 return await                                   
+                             execute_host_tool(bridge, server,                  
+                             tool, arguments)                                   
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^               
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                    
+                               File                                             
+                             "/mnt/data/user/kanghengyuan/HQBD_ag               
+                             ent_oss_v0.2.0/v0.2.3/.venv/lib/pyth               
+                             on3.12/site-packages/inspect_ai/agen               
+                             t/_bridge/sandbox/host_tool.py",                   
+                             line 188, in execute_host_tool                     
+                                 raise PermissionError(message)                 
+                             PermissionError: Host tool call                    
+                             'tools/bash' was not proposed by the               
+                             model in a bridged generation (a                   
+                             bridged host tool runs once per                    
+                             proposed call)                                     
+save_traj... | Steps:   1/1 100% | Samples:   0/  1 | mean:  n/a | docker:  0/ 1, subprocesses:  0/256, anthropic:  0/ 1 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 1, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+                                                                                
+total time:               0:05:08                                               
+configured-model  826,324 tokens [I: 139,114, CW: 0, CR: 669,184, O:    
+                        18,026, R: 10,468]                                      
+harness_scorer                                                                  
+mean            0.000                                                           
+stderr          0.000                                                           
+Log:                                                                            
+logs/v023_2x2_matrix/ibex_1229/antigravity/2026-12-25T07-16-42-00-00_hqbd-agent-…
+---------------------------------------------------------                       
+                                                                                
+hqbd_agent_nocommercial: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.3/logs/v023_2x2_matrix/ibex_1229/antigravity/2026-12-25T07-16-42-00-00_hqbd-agent-nocommercial_6iYrhXRiRLFtDHfFf64iqx.eval
+AGENT_RC=0

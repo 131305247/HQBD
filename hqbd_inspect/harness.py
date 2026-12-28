@@ -1,6 +1,6 @@
-"""Materialise CVDP harness files into a self-contained ``tests/`` directory.
+"""Materialise HQBD harness files into a self-contained ``tests/`` directory.
 
-CVDP ships its verifier as a Docker Compose service that runs pytest.  We do
+HQBD ships its verifier as a Docker Compose service that runs pytest.  We do
 not start a second container: the agent container already has the simulator,
 so we turn every OSS service command into a plain shell script and run it from
 ``/tests`` after the solver has finished.
@@ -22,7 +22,7 @@ EDA_IMAGE_TOKEN = "__VERIF_EDA_IMAGE__"
 
 
 def harness_files(harness: Any) -> dict[str, str]:
-    """Normalise the two harness shapes used by CVDP.
+    """Normalise the two harness shapes used by HQBD.
 
     * non-agentic: ``{"files": {"docker-compose.yml": ..., "src/...": ...}}``
     * heavy:       ``{"docker-compose.yml": ..., "src/...": ...}``

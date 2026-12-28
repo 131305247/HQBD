@@ -1,0 +1,11 @@
+services:
+  default:
+    image: hqbd/agent-runtime:v1
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: none
+    working_dir: /code
+    x-local: true
+    volumes:
+      - ../../../runtime/workspaces/heavy_base/hqbd__heavy_ddr4_controller_0005:/opt/hqbd/base:ro
+      - ../../../runtime/workspaces/heavy/hqbd__heavy_ddr4_controller_0005:/code

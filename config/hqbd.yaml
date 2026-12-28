@@ -1,0 +1,117 @@
+# HQBD v0.2.3 unified configuration (safe to publish; no credentials).
+#
+# Runtime/sandbox/scoring config lives under `dataset`; task content lives in
+# tasks/<split>/<id>/task.json (optional per-task `runtime` overrides there).
+# Model/API credentials stay ONLY in config/hqbd.local.yaml (gitignored).
+#
+# Dataset merge order:
+#   defaults -> split profile -> split fields -> first matching rule
+#   -> task runtime profile -> task runtime fields
+# `{id}`, `{split}`, `{category}`, `{license}`, `{mode}` and regex capture
+# groups from `rules` are expanded per task.
+# `agent` is the safe default used when CLI flags are omitted.  `api_profile`
+# defaults to the first section in config/hqbd.local.yaml; a local top-level
+# `api_profile: NAME` (set via `qbd config set-profile NAME`) can override it
+# without writing profile/model metadata into this tracked file.
+version: 1
+agent: "hqbd"
+api_profile: null
+dataset:
+  version: 1
+  defaults:
+    runnable: true
+    compose: ''
+    image: ''
+    workdir: ''
+    workspace: null
+    initial_workspace: null
+    requirements: null
+    verifier: null
+  profiles:
+    runtime:
+      compose: runtime/compose/runtime.yaml
+      image: hqbd/agent-runtime:v1
+      workdir: /code
+      verifier:
+        script: test.sh
+        tests: tests
+    nonagent_runtime:
+      extends: runtime
+      verifier:
+        services: 1
+    heavy:
+      extends: runtime
+      compose: tasks/{split}/{id}/compose.yaml
+      workspace: runtime/workspaces/heavy/{id}
+      initial_workspace: runtime/workspaces/heavy_base/{id}
+      verifier:
+        services: 1
+    issue:
+      extends: runtime
+      compose: tasks/{split}/{id}/compose.yaml
+    comprehension:
+      mode: comprehension
+      compose: ''
+      image: ''
+      workdir: ''
+      verifier: null
+    missing_vcs:
+      runnable: false
+      compose: ''
+      image: ''
+      workdir: /home/opentitan
+      requirements: Synopsys VCS; the OpenTitan image was not published and must be built locally
+      verifier:
+        script: test.sh
+        tests: tests
+        mode: vcs
+    licensed_eda:
+      runnable: false
+      compose: ''
+      image: ''
+      workdir: /code
+      requirements: Cadence Xcelium (xrun) + IMC license; set up an image containing __VERIF_EDA_IMAGE__
+        and point compose at it before running
+      verifier:
+        harness: tests/native
+        mode: licensed_eda
+    heavy_eda:
+      extends: licensed_eda
+      initial_workspace: runtime/workspaces/heavy_base_eda/{id}
+  splits:
+    agent_nocommercial:
+      category: agent
+      license: nocommercial
+      mode: agent
+      profile: runtime
+    agent_commercial:
+      category: agent
+      license: commercial
+      mode: agent
+      profile: licensed_eda
+    nonagent_nocommercial:
+      category: nonagent
+      license: nocommercial
+      mode: nonagent
+      profile: nonagent_runtime
+    nonagent_commercial:
+      category: nonagent
+      license: commercial
+      mode: nonagent
+      profile: licensed_eda
+  rules:
+    agent_nocommercial:
+    - match: ^hqbd__heavy_
+      profile: heavy
+    - match: ^hqbd__lowrisc__opentitan__
+      profile: missing_vcs
+    - match: ^hqbd__(?P<org>[a-z]+)__(?P<repo>[a-z0-9-]+)__(?P<pr>[0-9]+)$
+      profile: issue
+      image: ghcr.io/pku-liang/{org}_m_{repo}:pr-{pr}
+      workdir: /home/{repo}
+    agent_commercial:
+    - match: ^hqbd__heavy_
+      profile: heavy_eda
+    nonagent_nocommercial:
+    - match: ^hqbd__comprehension_
+      profile: comprehension

@@ -1,0 +1,28 @@
+# Gateway/model profile configuration example (v0.2.3).
+#
+# Copy this file to config/hqbd.local.yaml and fill in the values.  The
+# ``.local.yaml`` file is gitignored and is the ONLY place credentials may
+# live.  Add more entries under ``agents:`` to switch model/API endpoints:
+#
+#   qbd profiles
+#   qbd config set-profile NAME
+#   qbd run --profile NAME --agent claude-code ...
+#
+# or override just the model name with ``--model MODEL``.  The first entry is
+# the default when config/hqbd.yaml leaves ``api_profile: null``.
+#
+# A ``models:`` mapping (name -> settings) is also accepted instead of
+# ``agents:``.  Every key in ``env`` is exported to the environment; the
+# Anthropic gateway profile additionally sets ANTHROPIC_BASE_URL,
+# ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN.
+agents:
+  - name: default
+    # Model name as understood by the gateway (no provider prefix needed).
+    model_name: <gateway-model-name>
+    env:
+      ANTHROPIC_BASE_URL: <gateway-base-url>
+      ANTHROPIC_AUTH_TOKEN: <gateway-token>
+  # - name: openai
+  #   model_name: openai/<model-name>
+  #   env:
+  #     OPENAI_API_KEY: <openai-key>

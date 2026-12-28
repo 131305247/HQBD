@@ -1,0 +1,44 @@
+agent=pi model=configured-model judge=configured-model profile=configured-model
+hqbd_agent_nocommercial: 1 samples (Agent tasks (runnable subset uses the OSS toolchain))
+Running 1 tasks...
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+---------------------------------------------------------                       
+                                                                                
+
+[12/25/26 14:59:53] WARNING  sample=hqbd__lowrisc__ibex__1735        run.py:3190
+                             Sample error (id:                                  
+                             hqbd__lowrisc__ibex__1735, epoch: 1):              
+                             ValueError('Context length metadata is             
+                             unavailable; pass max_context_size to              
+                             pi().')). Sample will be retried.                  
+[12/25/26 14:59:57] WARNING  sample=hqbd__lowrisc__ibex__1735        run.py:3190
+                             Sample error (id:                                  
+                             hqbd__lowrisc__ibex__1735, epoch: 1):              
+                             ValueError('Context length metadata is             
+                             unavailable; pass max_context_size to              
+                             pi().')). Sample will be retried.                  
+[12/25/26 15:00:01] WARNING  sample=hqbd__lowrisc__ibex__1735        run.py:3190
+                             Sample error (id:                                  
+                             hqbd__lowrisc__ibex__1735, epoch: 1):              
+                             ValueError('Context length metadata is             
+                             unavailable; pass max_context_size to              
+                             pi().'))                                           
+save_traj... | Steps:   1/1 100% | Samples:   0/  1 | mean:  n/a | docker:  0/ 1, subprocesses:  0/256 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+                                                                                
+total time:                                   0:00:15                           
+                                                                                
+WARNING: 1 of 1 executed samples (100%) had errors and were not scored.         
+Log:                                                                            
+logs/v023_2x2_matrix/ibex_1735/pi/2026-12-25T06-59-45-00-00_hqbd-agent-nocommercial_m…
+---------------------------------------------------------                       
+                                                                                
+hqbd_agent_nocommercial: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.3/logs/v023_2x2_matrix/ibex_1735/pi/2026-12-25T06-59-45-00-00_hqbd-agent-nocommercial_mxoWVLz2QiHHXsFzayyePF.eval
+AGENT_RC=0

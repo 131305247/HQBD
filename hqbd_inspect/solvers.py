@@ -356,3 +356,17 @@ def comprehension_solve() -> Solver:
         return state
 
     return solve
+
+
+@solver
+def nonagent_dispatch() -> Solver:
+    """Dispatch non-agent samples to generation or comprehension by mode."""
+    generation = nonagent_solve()
+    comprehension = comprehension_solve()
+
+    async def solve(state: TaskState, generate: Generate) -> TaskState:
+        if state.metadata.get("mode") == "comprehension":
+            return await comprehension(state, generate)
+        return await generation(state, generate)
+
+    return solve

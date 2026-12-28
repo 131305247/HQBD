@@ -1,0 +1,37 @@
+HQBD v0.2.3 NOTICE
+==================
+
+This release incorporates and reorganizes material from the following
+upstream datasets. Their names and copyright/license information are retained
+here and in THIRD_PARTY_NOTICES/ for legal attribution.
+
+CVDP benchmark dataset
+  Project: https://github.com/NVlabs/cvdp_benchmark
+  License of dataset non-code content: CC BY 4.0
+  License of original and code-derived content: Apache License 2.0, with
+  additional third-party licenses for individual components as listed in
+  THIRD_PARTY_NOTICES/CVDP_NOTICE.
+  Verbatim license and notice: THIRD_PARTY_NOTICES/CVDP_LICENSE and
+  THIRD_PARTY_NOTICES/CVDP_NOTICE.
+
+HWE-bench dataset
+  Dataset: https://huggingface.co/datasets/henryen/hwe-bench
+  Project: https://github.com/pku-liang/hwe-bench
+  Reference: arXiv:2604.14709
+  License: Apache License 2.0
+  Verbatim license: THIRD_PARTY_NOTICES/HWE_LICENSE and
+  THIRD_PARTY_NOTICES/HWE_DATASET_README.md.
+
+Mandatory third-party component notices
+  Individual CVDP-derived datapoints may incorporate third-party source code
+  under other open-source licenses. See THIRD_PARTY_NOTICES/CVDP_NOTICE for
+  the component-level attribution list, original repository URLs and license
+  annotations. Those notices are reproduced verbatim and apply regardless of
+  the HQBD identifiers used in this release.
+
+Modifications made by HQBD
+  Task identifiers and paths were renamed for the HQBD release; tasks were
+  reorganized into four classes defined by agent/nonagent and
+  commercial/nocommercial dimensions; some wrapper/configuration files were
+  adapted. The upstream license terms and attribution requirements continue
+  to apply to the derived material.

@@ -1,11 +1,11 @@
 """Run Inspect evaluations against the v0.2.3 splits.
 
-The gateway credentials live in ``configs/hqbd.local.yaml`` inside this
-package, or in ``HQBD_ROOT/configs/hqbd.local.yaml`` when running from the
-development checkout (the only file allowed to hold the token).  They are
-loaded here and exported as
-``ANTHROPIC_BASE_URL`` / ``ANTHROPIC_API_KEY`` for Inspect's Anthropic
-provider.  Nothing is printed or logged.
+The gateway credentials live in ``config/hqbd.local.yaml`` inside this
+package (the only file allowed to hold the token).  The non-secret runtime
+configuration and default agent/API profile live in ``config/hqbd.yaml``.
+Credentials are loaded here and exported as ``ANTHROPIC_BASE_URL`` /
+``ANTHROPIC_API_KEY`` for Inspect's Anthropic provider.  Nothing is printed or
+logged.
 
 No evaluation budgets are passed: ``message_limit``, ``token_limit``,
 ``time_limit`` and ``working_limit`` are all left at Inspect's defaults.
@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+from typing import Any
 
 import yaml
 from inspect_ai import eval
@@ -23,20 +24,34 @@ from inspect_ai.model import GenerateConfig, Model, get_model
 
 from . import paths
 from .agents import list_agents, parse_agent_args
-from .build import TOOLCHAINS
+from .compat import install_anthropic_thinking_compat
+from .dataset import load_app_config, load_split_rows
 from .export import export_logs
 from .tasks import SPLIT_DESCRIPTIONS, build_tasks
-from .util import read_jsonl
+
+# Some Anthropic-compatible gateways stream thinking blocks without a signature.
+install_anthropic_thinking_compat()
 
 # Prefer a config inside this package so a published copy is self-contained;
 # fall back to the v0.2.0 checkout used during development.
-LOCAL_CONFIG = paths.ROOT / "configs" / "hqbd.local.yaml"
+LOCAL_CONFIG = paths.CONFIG / "hqbd.local.yaml"
+_DEV_FALLBACKS = (
+    paths.HQBD_ROOT / "config" / "hqbd.local.yaml",
+    paths.HQBD_ROOT / "configs" / "hqbd.local.yaml",
+)
 DEFAULT_CONFIG = (
     LOCAL_CONFIG
     if LOCAL_CONFIG.is_file()
-    else paths.HQBD_ROOT / "configs" / "hqbd.local.yaml"
+    else next((path for path in _DEV_FALLBACKS if path.is_file()), LOCAL_CONFIG)
 )
 MAX_OUTPUT_TOKENS = paths.MAX_OUTPUT_TOKENS
+
+
+def _app_defaults() -> dict[str, Any]:
+    try:
+        return load_app_config()
+    except Exception:
+        return {"agent": "hqbd", "api_profile": None}
 
 
 def _config_path(config: Path | None = None) -> Path:
@@ -98,6 +113,9 @@ def load_gateway(
 ) -> dict[str, str | dict[str, str]]:
     path = _config_path(config)
     entries = _config_entries(config)
+    if profile is None:
+        configured = _app_defaults().get("api_profile")
+        profile = str(configured) if configured else None
     if profile:
         matched = [entry for entry in entries if entry.get("name") == profile]
         if not matched:
@@ -160,12 +178,21 @@ def _model(spec: str) -> Model:
     )
 
 
-def resolve_splits(splits: list[str]) -> tuple[list[str], list[str]]:
-    """Split a request into runnable and registered-but-non-runnable splits.
+def _split_counts(split: str) -> tuple[int, int]:
+    """Return ``(registered, runnable)`` for one split."""
+    if not paths.split_dir(split).is_dir():
+        return 0, 0
+    rows = load_split_rows(split)
+    return len(rows), sum(1 for row in rows if row.get("runnable"))
 
-    ``all`` expands to every registered split.  Non-runnable splits are
-    reported once and never passed to Inspect; silently dropping them would
-    make ``--splits all`` look like a complete 1289-task run.
+
+def resolve_splits(splits: list[str]) -> tuple[list[str], list[str]]:
+    """Split a request into splits with runnable samples and skipped splits.
+
+    ``all`` expands to every registered class.  Splits whose records all need
+    a licensed/commercial toolchain are reported once and never passed to
+    Inspect; silently dropping them would make ``--splits all`` look like a
+    complete 1289-task run.
     """
     requested: list[str] = []
     for split in splits:
@@ -175,14 +202,19 @@ def resolve_splits(splits: list[str]) -> tuple[list[str], list[str]]:
             requested.append(split)
         else:
             raise ValueError(f"unknown split {split!r}")
-    # Preserve order, drop duplicates.
     requested = list(dict.fromkeys(requested))
-    runnable = [s for s in requested if s in paths.RUNNABLE_SPLITS]
-    skipped = [s for s in requested if s in paths.NONRUNNABLE_SPLITS]
+    runnable: list[str] = []
+    skipped: list[str] = []
+    for split in requested:
+        _, n_runnable = _split_counts(split)
+        if n_runnable:
+            runnable.append(split)
+        else:
+            skipped.append(split)
     if skipped:
         print(
-            "registered but not runnable here (licensed EDA/VCS): "
-            + ", ".join(skipped)
+            "registered but no runnable samples here (commercial/licensed "
+            "toolchain): " + ", ".join(skipped)
         )
     if not runnable:
         raise ValueError("no runnable split selected")
@@ -196,7 +228,7 @@ def run(
     ids: list[str] | None = None,
     config: Path | None = None,
     log_dir: Path | None = None,
-    agent: str = "hqbd",
+    agent: str | None = None,
     agent_args: dict | None = None,
     model: str | None = None,
     judge_model: str | None = None,
@@ -210,6 +242,8 @@ def run(
         config, profile=profile, model_override=model
     )
     export_environment(gateway)
+    if not agent:
+        agent = str(_app_defaults().get("agent") or "hqbd")
     model_spec = str(gateway["model"])
     judge_spec = judge_model or model_spec
     task_model = _model(model_spec)
@@ -257,16 +291,17 @@ def run(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Run HQBD v0.2.3 (CVDP + HWE) as Inspect tasks"
+        prog="qbd run",
+        description="Run HQBD v0.2.3 as Inspect tasks",
     )
     parser.add_argument(
         "--splits",
         nargs="+",
-        default=list(paths.RUNNABLE_SPLITS),
+        default=["all"],
         choices=[*paths.ALL_SPLITS, "all"],
         help=(
-            "splits to run (default: the five runnable splits; 'all' expands "
-            "to every registered split and skips the non-runnable ones)"
+            "classes to run (default: all; commercial classes are registered "
+            "but skipped when they have no runnable samples)"
         ),
     )
     parser.add_argument(
@@ -280,7 +315,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--profile",
         default=None,
-        help="named profile from configs models/agents section (default: first)",
+        help=(
+            "named model/API profile from config/hqbd.local.yaml "
+            "(default: config/hqbd.yaml api_profile, else first)"
+        ),
     )
     parser.add_argument(
         "--model",
@@ -297,10 +335,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--agent",
-        default="hqbd",
+        default=None,
         help=(
             "agent for agentic splits: hqbd, claude-code, codex, ... or a custom "
-            "module.path:factory / file.py@factory"
+            "module.path:factory / file.py@factory (default: config/hqbd.yaml agent)"
         ),
     )
     parser.add_argument(
@@ -348,12 +386,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.list_splits:
         for split in paths.ALL_SPLITS:
-            path = paths.split_path(split)
-            count = len(read_jsonl(path)) if path.is_file() else 0
-            runnable = split in paths.RUNNABLE_SPLITS
+            total, n_runnable = _split_counts(split)
             print(
-                f"{split:22} {count:4}  runnable={str(runnable):5} "
-                f"toolchain={TOOLCHAINS[split]:12} {SPLIT_DESCRIPTIONS[split]}"
+                f"{split:22} total={total:4} runnable={n_runnable:4} "
+                f"non_runnable={total - n_runnable:4} "
+                f"{SPLIT_DESCRIPTIONS[split]}"
             )
         return 0
 

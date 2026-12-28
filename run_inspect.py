@@ -1,16 +1,16 @@
 #!/usr/bin/env python
 """Launch the official ``inspect`` CLI with HQBD gateway credentials.
 
-Credentials are loaded from ``configs/hqbd.local.yaml`` (or the parent
+Credentials are loaded from ``config/hqbd.local.yaml`` (or the parent
 checkout fallback) and exported to the child process without printing them.
 All arguments after the launcher options are passed verbatim to ``inspect``:
 
     sg docker -c '.venv/bin/python run_inspect.py eval \\
-        hqbd_inspect/official.py@cvdp_agentic -T agent=hqbd \\
+        hqbd_inspect/official.py@agent_nocommercial -T agent=hqbd \\
         --limit 1 --max-tokens 64000 --display plain'
 
 Launcher options (must precede the inspect command):
-    --config PATH    gateway YAML
+    --config PATH    gateway/local credential YAML
     --profile NAME   named model/API profile (default: first)
 """
 
@@ -32,7 +32,7 @@ from hqbd_inspect.runner import export_environment, load_gateway
 def _usage() -> str:
     return (
         "usage: run_inspect.py [--config PATH] [--profile NAME] <inspect args...>\n"
-        "  e.g. run_inspect.py eval hqbd_inspect/official.py@cvdp_agentic "
+        "  e.g. run_inspect.py eval hqbd_inspect/official.py@agent_nocommercial "
         "-T agent=claude-code --model anthropic/<model>"
     )
 

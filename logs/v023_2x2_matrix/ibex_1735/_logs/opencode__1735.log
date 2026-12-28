@@ -1,0 +1,35 @@
+agent=opencode model=configured-model judge=configured-model profile=configured-model
+hqbd_agent_nocommercial: 1 samples (Agent tasks (runnable subset uses the OSS toolchain))
+Running 1 tasks...
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+---------------------------------------------------------                       
+                                                                                
+
+[12/25/26 15:00:08] WARNING  sample=hqbd__lowrisc__ibex__1735       util.py:2396
+                             Agent bridge routed a request for                  
+                             model 'claude-sonnet-4-6' to the eval              
+                             model 'configured-model'. Add              
+                             'claude-sonnet-4-6' to model_aliases               
+                             to route it to a model of your choice.             
+save_traj... | Steps:   1/1 100% | Samples:   0/  1 | mean:  n/a | docker:  0/ 1, subprocesses:  0/256, anthropic:  0/ 1 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+                                                                                
+total time:               0:05:00                                               
+configured-model  2,767,438 tokens [I: 84,141, CW: 0, CR: 2,657,792, O: 
+                        25,505, R: 14,499]                                      
+harness_scorer                                                                  
+mean            1.000                                                           
+stderr          0.000                                                           
+Log:                                                                            
+logs/v023_2x2_matrix/ibex_1735/opencode/2026-12-25T06-59-46-00-00_hqbd-agent-nocommer…
+---------------------------------------------------------                       
+                                                                                
+hqbd_agent_nocommercial: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.3/logs/v023_2x2_matrix/ibex_1735/opencode/2026-12-25T06-59-46-00-00_hqbd-agent-nocommercial_6YJbypbBCdYFaToMMGnA4z.eval
+AGENT_RC=0

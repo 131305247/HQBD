@@ -1,0 +1,30 @@
+agent=kimi-code model=configured-model judge=configured-model profile=configured-model
+hqbd_agent_nocommercial: 1 samples (Agent tasks (runnable subset uses the OSS toolchain))
+Running 1 tasks...
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+---------------------------------------------------------                       
+                                                                                
+Service default: using local image 'hqbd/local-agents/ibex-1229:v1'.
+
+save_traj... | Steps:   1/1 100% | Samples:   0/  1 | mean:  n/a | docker:  0/ 1, subprocesses:  0/256, anthropic:  0/ 1 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (1 sample): configured-model                    
+max_connections: 1, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 1, dataset: hqbd_agent_nocommercial           
+                                                                                
+total time:               0:03:07                                               
+configured-model  967,829 tokens [I: 595,229, CW: 0, CR: 362,752, O:    
+                        9,848, R: 5,639]                                        
+harness_scorer                                                                  
+mean            0.000                                                           
+stderr          0.000                                                           
+Log:                                                                            
+logs/v023_2x2_matrix/ibex_1229/kimi-code/2026-12-25T07-14-50-00-00_hqbd-agent-no…
+---------------------------------------------------------                       
+                                                                                
+hqbd_agent_nocommercial: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.3/logs/v023_2x2_matrix/ibex_1229/kimi-code/2026-12-25T07-14-50-00-00_hqbd-agent-nocommercial_7CpcKnnyskwX3hvbtfgzDz.eval
+AGENT_RC=0

@@ -1,0 +1,23 @@
+{
+  "sample_id": "hqbd__agentic_64b66b_codec_0001",
+  "split": "agent_nocommercial",
+  "task": "hqbd_agent_nocommercial",
+  "models": {
+    "configured-model": {
+      "input_tokens": 211079,
+      "output_tokens": 14656,
+      "total_tokens": 370887,
+      "input_tokens_cache_read": 145152,
+      "input_tokens_cache_write": 0,
+      "reasoning_tokens": 7666
+    }
+  },
+  "totals": {
+    "input_tokens": 211079,
+    "output_tokens": 14656,
+    "total_tokens": 370887,
+    "input_tokens_cache_read": 145152,
+    "input_tokens_cache_write": 0,
+    "reasoning_tokens": 7666
+  }
+}

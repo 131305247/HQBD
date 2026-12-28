@@ -157,6 +157,98 @@ def _antigravity_filter(user_filter: Any = None) -> Any:
     return filter_fn
 
 
+def _patch_antigravity_reasoning_blocks() -> None:
+    """Keep unsigned gateway reasoning summaries when bridging Antigravity.
+
+    The configured Anthropic-compatible gateway returns reasoning as a
+    ``thinking`` block with a summary and an empty signature.  The Google
+    bridge only serializes redacted reasoning blocks whose ``reasoning`` text
+    is non-empty, so summary-only blocks were dropped before the next request.
+    The gateway then rejects the conversation with ``reasoning_content in the
+    thinking mode must be passed back``.  Preserve those summary blocks as
+    ``<think>`` text parts on responses with tool calls and reconstruct them
+    when the Antigravity harness sends the history back.
+    """
+
+    import inspect_ai.agent._bridge.google_api_impl as google_impl
+    from inspect_ai.model._reasoning import (
+        parse_content_with_reasoning,
+        reasoning_to_think_tag,
+    )
+    from inspect_ai.model import ContentReasoning
+
+    if getattr(google_impl, "_hqbd_antigravity_reasoning_patch", False):
+        return
+
+    original_response = google_impl.gemini_response_from_output
+
+    def gemini_response_compat(output, model_name):
+        response = original_response(output, model_name)
+        candidates = []
+        if isinstance(output.message.content, list):
+            for content in output.message.content:
+                if (
+                    isinstance(content, ContentReasoning)
+                    and content.redacted
+                    and (content.reasoning or content.summary)
+                ):
+                    candidates.append(content)
+        if output.message.tool_calls and candidates:
+            for candidate in response.get("candidates", []):
+                parts = candidate.get("content", {}).get("parts", [])
+                has_think = any(
+                    isinstance(part, dict)
+                    and isinstance(part.get("text"), str)
+                    and "<think" in part["text"]
+                    for part in parts
+                )
+                if has_think:
+                    continue
+                tag = reasoning_to_think_tag(candidates[-1])
+                position = next(
+                    (
+                        i
+                        for i, part in enumerate(parts)
+                        if isinstance(part, dict)
+                        and ("functionCall" in part or "function_call" in part)
+                    ),
+                    0,
+                )
+                parts.insert(position, {"text": tag})
+        return response
+
+    google_impl.gemini_response_from_output = gemini_response_compat
+
+    original_extract = google_impl._extract_model_parts
+
+    def extract_model_parts_compat(parts, handed=None):
+        content, tool_calls = original_extract(parts, handed)
+        has_reasoning = bool(
+            content
+            and any(isinstance(item, ContentReasoning) for item in content)
+        )
+        if tool_calls and not has_reasoning:
+            for part in parts:
+                if not isinstance(part, dict) or not isinstance(part.get("text"), str):
+                    continue
+                _, capsule = parse_content_with_reasoning(part["text"])
+                if capsule is not None and (capsule.reasoning or capsule.summary):
+                    content = [
+                        ContentReasoning(
+                            reasoning=capsule.reasoning,
+                            signature=capsule.signature,
+                            redacted=capsule.redacted,
+                            summary=capsule.summary,
+                            internal=capsule.internal,
+                        )
+                    ] + list(content or [])
+                    break
+        return content, tool_calls
+
+    google_impl._extract_model_parts = extract_model_parts_compat
+    google_impl._hqbd_antigravity_reasoning_patch = True
+
+
 def _antigravity_system_prompt(prompt: str | None) -> str:
     if prompt:
         return f"{prompt}\n\n{_ANTIGRAVITY_MCP_INSTRUCTIONS}"
@@ -266,6 +358,7 @@ def _pi_agent(**kwargs: Any) -> list[Solver]:
 
 
 def _antigravity_agent(**kwargs: Any) -> list[Solver]:
+    _patch_antigravity_reasoning_blocks()
     user_filter = kwargs.pop("filter", None)
     user_prompt = kwargs.pop("system_prompt", None)
     options: dict[str, Any] = {

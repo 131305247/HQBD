@@ -1,0 +1,49 @@
+agent=deepseek-harness model=configured-model judge=configured-model profile=configured-model
+hqbd_agent_nocommercial: 2 samples (Agent tasks (runnable subset uses the OSS toolchain))
+Running 1 tasks...
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (2 samples): configured-model                   
+max_connections: 2, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 2, dataset: hqbd_agent_nocommercial           
+---------------------------------------------------------                       
+                                                                                
+
+[12/25/26 14:59:19] WARNING  sample=hqbd__agentic_binary deepseek_harness.py:550
+                             _search_tree_algorithms_000                        
+                             1                                                  
+                             Context length metadata is                         
+                             unavailable for model                              
+                             'configured-model'; dsh will                         
+                             assume its default                                 
+                             (1,000,000 tokens). Pass                           
+                             context_window to set it                           
+                             explicitly.                                        
+[12/25/26 14:59:30] WARNING  sample=hqbd__agentic_64b66b deepseek_harness.py:550
+                             _codec_0001                                        
+                             Context length metadata is                         
+                             unavailable for model                              
+                             'configured-model'; dsh will                         
+                             assume its default                                 
+                             (1,000,000 tokens). Pass                           
+                             context_window to set it                           
+                             explicitly.                                        
+save_traj... | Steps:   1/2  50% | Samples:   0/  2 | mean:  n/a | docker:  1/ 2, subprocesses:  0/256, anthropic:  1/ 2 | HTTP retries: 0
+save_traj... | Steps:   2/2 100% | Samples:   1/  2 | mean: 1.00 | docker:  0/ 2, subprocesses:  0/256, anthropic:  0/ 2 | HTTP retries: 0
+
+---------------------------------------------------------                       
+hqbd_agent_nocommercial (2 samples): configured-model                   
+max_connections: 2, fail_on_error: False, continue_on_fail: True,               
+retry_on_error: 2, max_sandboxes: 2, dataset: hqbd_agent_nocommercial           
+                                                                                
+total time:               0:04:49                                               
+configured-model  632,827 tokens [I: 88,949, CW: 0, CR: 482,944, O:     
+                        60,934, R: 47,431]                                      
+harness_scorer                                                                  
+mean            1.000                                                           
+stderr          0.000                                                           
+Log:                                                                            
+logs/v023_2x2_matrix/agentic_codec_bst/deepseek-harness/2026-12-25T06-59-11-00-00_hqbd-agent…
+---------------------------------------------------------                       
+                                                                                
+hqbd_agent_nocommercial: status=success log=/mnt/data/user/kanghengyuan/HQBD_agent_oss_v0.2.0/v0.2.3/logs/v023_2x2_matrix/agentic_codec_bst/deepseek-harness/2026-12-25T06-59-11-00-00_hqbd-agent-nocommercial_AJLq6seHh2R4yDbzyT5dGU.eval
+AGENT_RC=0

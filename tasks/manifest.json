@@ -1,0 +1,85 @@
+{
+  "classification": {
+    "by_category": {
+      "agent": 677,
+      "nonagent": 612
+    },
+    "by_license": {
+      "commercial": 280,
+      "nocommercial": 1009
+    },
+    "by_runnable": {
+      "false": 525,
+      "true": 764
+    },
+    "dimensions": {
+      "category": [
+        "agent",
+        "nonagent"
+      ],
+      "license": [
+        "commercial",
+        "nocommercial"
+      ]
+    },
+    "four_categories": {
+      "agent_commercial": 93,
+      "agent_nocommercial": 584,
+      "nonagent_commercial": 187,
+      "nonagent_nocommercial": 425
+    }
+  },
+  "layout": "tasks/<split>/<id>/task.json",
+  "non_runnable_total": 525,
+  "runnable_total": 764,
+  "runtime_config": {
+    "bytes": 3487,
+    "path": "config/hqbd.yaml",
+    "sha256": "88a58435e3cd7d26941a34773a3d0064e9f38c62d74e330319d0afde5bbba6ce"
+  },
+  "splits": {
+    "agent_commercial": {
+      "category": "agent",
+      "count": 93,
+      "license": "commercial",
+      "modes": {
+        "agent": 93
+      },
+      "non_runnable_count": 93,
+      "runnable_count": 0
+    },
+    "agent_nocommercial": {
+      "category": "agent",
+      "count": 584,
+      "license": "nocommercial",
+      "modes": {
+        "agent": 584
+      },
+      "non_runnable_count": 245,
+      "runnable_count": 339
+    },
+    "nonagent_commercial": {
+      "category": "nonagent",
+      "count": 187,
+      "license": "commercial",
+      "modes": {
+        "nonagent": 187
+      },
+      "non_runnable_count": 187,
+      "runnable_count": 0
+    },
+    "nonagent_nocommercial": {
+      "category": "nonagent",
+      "count": 425,
+      "license": "nocommercial",
+      "modes": {
+        "comprehension": 123,
+        "nonagent": 302
+      },
+      "non_runnable_count": 0,
+      "runnable_count": 425
+    }
+  },
+  "total": 1289,
+  "version": "0.2.3"
+}

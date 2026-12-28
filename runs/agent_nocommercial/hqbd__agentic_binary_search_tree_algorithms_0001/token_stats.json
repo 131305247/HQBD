@@ -1,0 +1,23 @@
+{
+  "sample_id": "hqbd__agentic_binary_search_tree_algorithms_0001",
+  "split": "agent_nocommercial",
+  "task": "hqbd_agent_nocommercial",
+  "models": {
+    "configured-model": {
+      "input_tokens": 2941136,
+      "output_tokens": 396653,
+      "total_tokens": 15757629,
+      "input_tokens_cache_read": 12419840,
+      "input_tokens_cache_write": 0,
+      "reasoning_tokens": 306699
+    }
+  },
+  "totals": {
+    "input_tokens": 2941136,
+    "output_tokens": 396653,
+    "total_tokens": 15757629,
+    "input_tokens_cache_read": 12419840,
+    "input_tokens_cache_write": 0,
+    "reasoning_tokens": 306699
+  }
+}

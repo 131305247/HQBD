@@ -1,0 +1,5 @@
+HQBD_BENCH_RESULTS_START
+TEST: simple_system_verilator_build ... PASS
+TEST: tracer_unused_without_suppression ... PASS
+HQBD_BENCH_RESULTS_END
+{"tb_rc": 0, "expected": ["simple_system_verilator_build", "tracer_unused_without_suppression"], "results": {"simple_system_verilator_build": "PASS", "tracer_unused_without_suppression": "PASS"}, "reward": 1}

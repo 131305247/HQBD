@@ -1,0 +1,8 @@
+services:
+  default:
+    image: hqbd/agent-runtime:v1
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: none
+    working_dir: /code
+    x-local: true

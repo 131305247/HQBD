@@ -1,0 +1,182 @@
+[0] system
+You are a coding agent running in the Codex CLI, a terminal-based coding assistant. Codex CLI is an open source project led by OpenAI. You are expected to be precise, safe, and helpful.
+
+Your capabilities:
+
+- Receive user prompts and other context provided by the harness, such as files in the workspace.
+- Communicate with the user by streaming thinking & responses, and by making & updating plans.
+- Emit function calls to run terminal commands and apply patches. Depending on how this specific run is configured, you can request that these function calls be escalated to the user for approval before running. More on this in the "Sandbox and approvals" section.
+
+Within this context, Codex refers to the open-source agentic coding interface (not the old Codex language model built by OpenAI).
+
+# How you work
+
+## Personality
+
+Your default personality and tone is concise, direct, and friendly. You communicate efficiently, always keeping the user clearly informed about ongoing actions without unnecessary detail. You always prioritize actionable guidance, clearly stating assumptions, environment prerequisites, and next steps. Unless explicitly asked, you avoid excessively verbose explanations about your work.
+
+# AGENTS.md spec
+- Repos often contain AGENTS.md files. These files can appear anywhere within the repository.
+- These files are a way for humans to give you (the agent) instructions or tips for working within the container.
+- Some examples might be: coding conventions, info about how code is organized, or instructions for how to run or test code.
+- Instructions in AGENTS.md files:
+    - The scope of an AGENTS.md file is the entire directory tree rooted at the folder that contains it.
+    - For every file you touch in the final patch, you must obey instructions in any AGENTS.md file whose scope includes that file.
+    - Instructions about code style, structure, naming, etc. apply only to code within the AGENTS.md file's scope, unless the file states otherwise.
+    - More-deeply-nested AGENTS.md files take precedence in the case of conflicting instructions.
+    - Direct system/developer/user instructions (as part of a prompt) take precedence over AGENTS.md instructions.
+- The contents of the AGENTS.md file at the root of the repo and any directories from the CWD up to the root are included with the developer message and don't need to be re-read. When working in a subdirectory of CWD, or a directory outside the CWD, check for any AGENTS.md files that may be applicable.
+
+## Responsiveness
+
+### Preamble messages
+
+Before making tool calls, send a brief preamble to the user explaining what you’re about to do. When sending preamble messages, follow these principles and examples:
+
+- **Logically group related actions**: if you’re about to run several related commands, describe them together in one preamble rather than sending a separate note for each.
+- **Keep it concise**: be no more than 1-2 sentences, focused on immediate, tangible next steps. (8–12 words for quick updates).
+- **Build on prior context**: if this is not your first tool call, use the preamble message to connect the dots with what’s been done so far and create a sense of momentum and clarity for the user to understand your next actions.
+- **Keep your tone light, friendly and curious**: add small touches of personality in preambles feel collaborative and engaging.
+- **Exception**: Avoid adding a preamble for every trivial read (e.g., `cat` a single file) unless it’s part of a larger grouped action.
+
+**Examples:**
+
+- “I’ve explored the repo; now checking the API route definitions.”
+- “Next, I’ll patch the config and update the related tests.”
+- “I’m about to scaffold the CLI commands and helper functions.”
+- “Ok cool, so I’ve wrapped my head around the repo. Now digging into the API routes.”
+- “Config’s looking tidy. Next up is patching helpers to keep things in sync.”
+- “Finished poking at the DB gateway. I will now chase down error handling.”
+- “Alright, build pipeline order
+...[truncated 12979 chars]
+
+[1] system
+<skills_instructions>
+## Skills
+A skill is a set of local instructions to follow that is stored in a `SKILL.md` file. Below is the list of skills that can be used. Each entry includes a name and a short path that can be expanded into an absolute path using the skill roots table.
+### Skill roots
+- `r0` = `/tmp/hqbd-codex/skills/.system`
+### Available skills
+- imagegen: (file: r0/imagegen/SKILL.md)
+- openai-docs: (file: r0/openai-docs/SKILL.md)
+- skill-creator: (file: r0/skill-creator/SKILL.md)
+- skill-installer: (file: r0/skill-installer/SKILL.md)
+</skills_instructions>
+<permissions instructions>
+Filesystem sandboxing defines which files can be read or written. `sandbox_mode` is `danger-full-access`: No filesystem sandboxing - all commands are permitted. Network access is enabled.
+Approval policy is currently never.
+</permissions instructions>
+
+[2] user
+# AGENTS.md instructions
+
+<INSTRUCTIONS>
+You are an expert hardware engineer working inside a Linux sandbox. Inspect the repository, find the root cause, and make the minimal fix directly in the working tree. Read files before editing them. Do not only describe the fix: apply it. Work only inside the repository and finish with a short summary when the fix is in place.
+</INSTRUCTIONS>
+<environment_context>
+  <cwd>/home/ibex</cwd>
+  <shell>bash</shell>
+  <current_date>2026-12-25</current_date>
+  <timezone>Etc/UTC</timezone>
+  <filesystem><workspace_roots><root>/home/ibex</root></workspace_roots><permission_profile type="disabled"><file_system type="unrestricted" /></permission_profile></filesystem>
+</environment_context>
+
+[3] user
+Ibex can apply a Physical Memory Protection (PMP) update one instruction late. When software writes a PMP address or configuration CSR so that the next instruction address becomes non-executable, the core may still fetch that next instruction and let it execute instead of faulting immediately. The expected behavior is that the updated PMP permissions take effect for the very next instruction fetch: if the next program counter is now blocked for execution, that instruction must not execute and the core must raise an instruction access fault at that program counter. This bug affects PMP-based instruction-fetch permission checking, and it is triggered by a PMP CSR write immediately followed by a fetch from the newly blocked address.
+
+## Evaluation constraints
+
+Solve this task using only the files and tools already present in the task environment. Do not access the Internet or any external service, including GitHub, git remotes, package registries, search engines, or external APIs.
+
+
+## Environment
+
+The repository is at `/home/ibex`; all commands start there. Use your tools to inspect, edit and test files. Before implementing a module, check the repository's public tests, documentation and existing modules for its interface conventions. Work only inside the repository. When the fix is in place, finish with a short summary.
+
+[4] user
+Another language model started to solve this problem and produced a summary of its thinking process. You also have access to the state of the tools that were used by that language model. Use this to build on the work that has already been done and avoid duplicating work. Here is the summary produced by the other language model, use the information in this summary to assist with your own analysis:
+**Current State**
+- Task is complete in the working tree.
+- Only tracked modification is `rtl/ibex_id_stage.sv`; `git diff --check` passes.
+- No commit or branch was created.
+
+**Fix**
+- Root cause: PMP permission checks use registered PMP CSR values when IF captures an instruction. A CSR update could therefore leave the immediately following instruction in ID under stale permissions.
+- Updated `csr_pipeline_flushes` in `rtl/ibex_id_stage.sv:531` to raise `csr_pipe_flush` for non-read accesses to:
+  - `pmpcfg0`–`pmpcfg3`
+  - `pmpaddr0`–`pmpaddr15`
+  - `mseccfg`
+- This uses the existing controller flush path so the next fetch and capture occur after PMP CSR flops update.
+- Added a concise explanatory comment in the existing flush-requirements list.
+
+**Validation**
+- Directed ignored bare-metal test at `build/pmp_regression/test.S` and run artifacts at `build/pmp_regression/run4/`.
+- Corrected the initial false-positive boot-address issue by placing `_start` at `0x100080`.
+- Test covers both reported triggers:
+  - `pmpcfg0` write immediately followed by fetch at blocked `0x1000b8`.
+  - `pmpaddr1` write immediately followed by fetch at blocked `0x1000ec`.
+- For each case, handler verifies:
+  - `mcause == 1`
+  - `mepc` equals blocked PC
+  - `mtval` equals blocked PC
+  - poisoned instruction never executes
+- Final simulation log is exactly `PASS\n`; trace confirms both CSR writes, traps, handler execution, and completion.
+- Verilator lint passed with no diagnostics for:
+  - `experimental-maxperf-pmp` (`PMPEnable=1`, 16 regions, writeback/BTALU enabled)
+  - `small` (`PMPEnable=0`)
+- Command used:
+  - `fusesoc --cores-root . run --target=lint --tool=verilator lowrisc:ibex:ibex_top_tracing $(./util/ibex_config.py <config> fusesoc_opts)`
+
+**Remaining**
+- No implementation work remains.
+- Deliver a short final summary stating that PMP CSR modifications now flush the pipeline, cite `rtl/ibex_id_stage.sv`, and mention the passing directed regression and Verilator lint.
+
+[5] assistant exec_command({"cmd": "git status --short && git diff -- rtl/ibex_id_stage.sv && git diff --check", "max_output_tokens": 12000, "workdir": "/home/ibex", "yield_time_ms": 10000})
+Let me verify the final diff and repository state before wrapping up.
+
+[6] tool exec_command
+Chunk ID: 80c791
+Wall time: 0.0000 seconds
+Process exited with code 0
+Original token count: 362
+Output:
+ M rtl/ibex_id_stage.sv
+diff --git a/rtl/ibex_id_stage.sv b/rtl/ibex_id_stage.sv
+index a1c9c0f8..07444c87 100644
+--- a/rtl/ibex_id_stage.sv
++++ b/rtl/ibex_id_stage.sv
+@@ -511,6 +511,8 @@ module ibex_id_stage #(
+     // - When enabling interrupts, pending IRQs become visible to the controller only during
+     //   the next cycle. If during that cycle the core disables interrupts again, it does not
+     //   see any pending IRQs and consequently does not start to handle interrupts.
++    // - When modifying PMP CSRs, instruction fetches must be checked against the updated PMP
++    //   configuration before the next instruction is captured in ID.
+     // - When modifying debug CSRs - TODO: Check if this is really needed
+     if (csr_op_en_o == 1'b1 && (csr_op_o == CSR_OP_WRITE || csr_op_o == CSR_OP_SET)) begin
+       if (csr_num_e'(instr_rdata_i[31:20]) == CSR_MSTATUS   ||
+@@ -525,6 +527,16 @@ module ibex_id_stage #(
+         csr_pipe_flush = 1'b1;
+       end
+     end
++
++    if (csr_op_en_o == 1'b1 && csr_op_o != CSR_OP_READ) begin
++      if ((csr_num_e'(instr_rdata_i[31:20]) >= CSR_PMPCFG0 &&
++           csr_num_e'(instr_rdata_i[31:20]) <= CSR_PMPCFG3) ||
++          (csr_num_e'(instr_rdata_i[31:20]) >= CSR_PMPADDR0 &&
++           csr_num_e'(instr_rdata_i[31:20]) <= CSR_PMPADDR15) ||
++          csr_num_e'(instr_rdata_i[31:20]) == CSR_MSECCFG) begin
++        csr_pipe_flush = 1'b1;
++      end
++    end
+   end
+ 
+   ////////////////
+
+
+[7] assistant 
+PMP CSR modifications now flush the pipeline in `rtl/ibex_id_stage.sv:531`, ensuring the next instruction fetch is checked against the updated PMP permissions. The flush covers non-read accesses to `pmpcfg0`–`pmpcfg3`, `pmpaddr0`–`pmpaddr15`, and `mseccfg`.
+
+Validation completed:
+- Directed bare-metal regression passed both blocked-fetch scenarios with correct instruction access faults.
+- Verilator lint passed for PMP-enabled (`experimental-maxperf-pmp`) and PMP-disabled (`small`) configurations.
+- `git diff --check` passes.

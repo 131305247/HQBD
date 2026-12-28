@@ -3,7 +3,7 @@
 * ``harness_scorer``   — upload ``tests/``, run the task verifier, read
                          ``/logs/verifier/reward.txt`` (0/1)
 * ``rubric_scorer``    — BLEU-2 for cid006/cid008 and an LLM judge for
-                         cid009/cid010 (thresholds match CVDP)
+                         cid009/cid010 (thresholds match HQBD)
 
 The harness verifier is executed *inside* the sample's container before
 Inspect tears it down, so the agent's working tree and the image's own
@@ -176,7 +176,7 @@ def harness_scorer() -> Scorer:
             _save(state, "model.patch", patch)
 
         # Preserve the final content of every file the task handed to the
-        # solver (CVDP agentic) and every file the model had to produce
+        # solver (HQBD agentic) and every file the model had to produce
         # (non-agentic).  Build artefacts are deliberately not captured.
         for rel in dict.fromkeys(
             list(state.metadata.get("context") or {})
@@ -266,5 +266,19 @@ def rubric_scorer() -> Scorer:
                 "case_id": case_id,
             },
         )
+
+    return score
+
+
+@scorer(metrics=[mean(), stderr()])
+def nonagent_scorer() -> Scorer:
+    """Dispatch non-agent samples to the harness or rubric scorer by mode."""
+    generation = harness_scorer()
+    comprehension = rubric_scorer()
+
+    async def score(state: TaskState, target) -> Score:
+        if state.metadata.get("mode") == "comprehension":
+            return await comprehension(state, target)
+        return await generation(state, target)
 
     return score

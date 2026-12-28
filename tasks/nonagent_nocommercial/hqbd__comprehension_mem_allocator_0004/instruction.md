@@ -1,0 +1,1 @@
+Why is the `REVERSE` parameter set to `1` in the `hqbd_leading_zero_cnt` instantiation? Provide the answer in 3 sentences by identifying the slot allocation method with `free_slots_n` in the `hqbd_copilot_mem_allocator`  and the role of `hqbd_leading_zero_cnt`.
