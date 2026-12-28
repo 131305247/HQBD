@@ -1,0 +1,8 @@
+# kimi-code: one file per agent (file stem is the agent name).
+# See config/README.md for all fields.
+type: builtin
+builtin: kimi-code
+description: Official inspect-swe kimi_code() CLI agent
+args: {}
+mcp: []
+skills: []

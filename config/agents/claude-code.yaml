@@ -1,0 +1,8 @@
+# claude-code: one file per agent (file stem is the agent name).
+# See config/README.md for all fields.
+type: builtin
+builtin: claude-code
+description: Official inspect-swe claude_code() CLI agent
+args: {}
+mcp: []
+skills: []

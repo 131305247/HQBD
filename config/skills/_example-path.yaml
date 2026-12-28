@@ -1,0 +1,4 @@
+# Example skill backed by a directory containing SKILL.md.
+# Copy to config/skills/<name>.yaml. Relative paths resolve from the HQBD
+# repository root.
+path: skills/my-skill

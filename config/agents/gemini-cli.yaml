@@ -1,0 +1,8 @@
+# gemini-cli: one file per agent (file stem is the agent name).
+# See config/README.md for all fields.
+type: builtin
+builtin: gemini-cli
+description: Official inspect-swe gemini_cli() CLI agent
+args: {}
+mcp: []
+skills: []

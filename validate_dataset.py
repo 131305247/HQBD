@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from hqbd_inspect import dataset, manifest, paths
+from hqbd_inspect import agents, dataset, manifest, paths
 
 LEGAL_FILE = re.compile(
     r"^(LICENSE|NOTICE|COPYING|PATENTS|COPYRIGHT|AUTHORS)([._-].*)?$",
@@ -62,6 +62,11 @@ def validate(
         cfg = dataset.load_dataset_config()
     except Exception as exc:  # noqa: BLE001 - collect validation errors
         errors.append(str(exc))
+
+    try:
+        errors.extend(agents.validate_agent_configs())
+    except Exception as exc:  # noqa: BLE001 - collect validation errors
+        errors.append(f"invalid agent/MCP/skill config: {exc}")
 
     if cfg is not None:
         missing_splits = set(paths.SPLITS) - set(cfg["splits"])
@@ -187,7 +192,14 @@ def validate(
             )
 
     if scan_traces:
-        bases = [paths.TASKS, paths.RUNTIME, paths.CONFIG_FILE]
+        bases = [
+            paths.TASKS,
+            paths.RUNTIME,
+            paths.CONFIG_FILE,
+            paths.CONFIG_AGENTS,
+            paths.CONFIG_MCP,
+            paths.CONFIG_SKILLS,
+        ]
         for base in bases:
             if not base.exists():
                 continue

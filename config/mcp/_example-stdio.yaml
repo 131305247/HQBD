@@ -1,0 +1,15 @@
+# Example stdio MCP server. Copy to config/mcp/<name>.yaml.
+# The file stem is the server name referenced by config/agents/*.yaml.
+type: stdio
+description: Example local MCP server
+command: npx
+args:
+  - "-y"
+  - "@modelcontextprotocol/server-filesystem"
+  - "/workspace"
+# Environment variables can reference host env vars with ${VAR}.
+# Keep real secrets in the environment or config/hqbd.local.yaml, not here.
+env:
+  EXAMPLE_TOKEN: "${MCP_TOKEN}"
+# "all" or a list of tool names/globs.
+tools: all

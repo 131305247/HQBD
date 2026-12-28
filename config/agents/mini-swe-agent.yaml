@@ -1,0 +1,8 @@
+# mini-swe-agent: one file per agent (file stem is the agent name).
+# See config/README.md for all fields.
+type: builtin
+builtin: mini-swe-agent
+description: Official inspect-swe mini_swe_agent() CLI agent
+args: {}
+mcp: []
+skills: []

@@ -1,0 +1,8 @@
+# pi: one file per agent (file stem is the agent name).
+# See config/README.md for all fields.
+type: builtin
+builtin: pi
+description: Official inspect-swe pi() CLI agent
+args: {}
+mcp: []
+skills: []

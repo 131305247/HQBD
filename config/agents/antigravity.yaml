@@ -1,0 +1,8 @@
+# antigravity: one file per agent (file stem is the agent name).
+# See config/README.md for all fields.
+type: builtin
+builtin: antigravity
+description: Official inspect-swe antigravity() CLI agent
+args: {}
+mcp: []
+skills: []

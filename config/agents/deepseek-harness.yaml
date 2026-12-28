@@ -1,0 +1,8 @@
+# deepseek-harness: one file per agent (file stem is the agent name).
+# See config/README.md for all fields.
+type: builtin
+builtin: deepseek-harness
+description: Official inspect-swe deepseek_harness() CLI agent
+args: {}
+mcp: []
+skills: []

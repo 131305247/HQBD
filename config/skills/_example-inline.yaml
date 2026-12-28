@@ -1,0 +1,5 @@
+# Example inline skill. Copy to config/skills/<name>.yaml.
+description: Short description shown to the agent.
+instructions: |
+  Detailed instructions for using this skill.
+allowed_tools: bash

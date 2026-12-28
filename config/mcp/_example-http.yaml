@@ -1,0 +1,7 @@
+# Example HTTP/SSE MCP server. Copy to config/mcp/<name>.yaml.
+type: http  # http or sse
+description: Example remote MCP server
+url: "<mcp-server-url>"
+headers:
+  Authorization: "Bearer ${MCP_TOKEN}"
+tools: all

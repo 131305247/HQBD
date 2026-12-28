@@ -26,7 +26,11 @@ v0.2.3/
 ├── config/
 │   ├── hqbd.yaml          # 统一运行/评分配置 + 默认 agent 与 API profile 名
 │   ├── hqbd.example.yaml  # gateway/profile 模板
-│   └── hqbd.local.yaml    # 本地凭证（gitignored，凭证只放这里）
+│   ├── hqbd.local.yaml    # 本地凭证（gitignored，凭证只放这里）
+│   ├── agents/<name>.yaml # 一个 agent 一份配置（内置 + 自定义）
+│   ├── mcp/<name>.yaml    # 一个 MCP server 一份配置
+│   ├── skills/<name>.yaml # 一个 skill 一份配置
+│   └── README.md          # 以上三类配置的字段说明
 ├── tasks/
 │   ├── manifest.json      # 当前任务数量、分类统计、配置指纹
 │   ├── agent_nocommercial/<id>/
@@ -144,6 +148,45 @@ sg docker -c 'cd <path>/v0.2.3 && \
 ./qbd config set-profile <name>      # 写入 config/hqbd.local.yaml，或 none = 第一个
 ```
 
+### 按文件管理 agent / MCP / Skill
+
+所有 agent、MCP server、skill 都是 `config/` 下的独立文件，一个条目一个文件；
+删掉文件就删掉该条目。也有对应 CLI：
+
+```bash
+./qbd agents                         # 列出 config/agents/*.yaml
+./qbd add-agent my-agent --builtin hqbd --mcp my-mcp --skill my-skill
+./qbd remove-agent my-agent --yes
+
+./qbd mcp                            # 列出 config/mcp/*.yaml
+./qbd add-mcp my-mcp --type stdio --command npx --arg -y --arg <pkg>
+./qbd remove-mcp my-mcp --yes
+
+./qbd skills                         # 列出 config/skills/*.yaml
+./qbd add-skill my-skill --description "..." --instructions "..."
+./qbd add-skill my-skill --path skills/my-skill
+./qbd remove-skill my-skill --yes
+```
+
+agent 文件的 `mcp` / `skills` 字段引用对应文件名即可接入。内置 agent 中
+`hqbd`、`claude-code`、`codex`、`gemini-cli`、`deepseek-harness`、`kimi-code`、
+`opencode` 同时支持 MCP 和 Skill；`antigravity` 支持 MCP，`pi` 支持 Skill，
+`mini-swe-agent` 都不支持。自定义 agent 文件示例：
+
+```yaml
+# config/agents/my-agent.yaml
+type: custom
+factory: ./my_agent.py@create_solver
+description: My custom agent
+args: {timeout: 3600}
+mcp: [my-mcp]
+skills: [my-skill]
+```
+
+字段、MCP（stdio/http/sse，`${VAR}` 环境变量引用）和 Skill（目录或内联）的
+完整写法见 [`config/README.md`](config/README.md)。凭证仍只放在
+`config/hqbd.local.yaml`；普通配置文件里用 `${VAR}` 引用环境变量。
+
 凭证只允许放在 gitignored 的 `config/hqbd.local.yaml`：复制
 `config/hqbd.example.yaml` 后填写模型与 gateway/profile。runner 不打印 token，
 也不把凭证写入日志。`config/*.local.yaml` 已被 `.gitignore` 忽略。
@@ -199,17 +242,22 @@ my-task/
 | `codex` | `inspect_swe.codex_cli()` | 禁用 web search，full-access |
 | `gemini-cli`、`deepseek-harness`、`kimi-code`、`opencode`、`mini-swe-agent`、`pi`、`antigravity` | 对应 `inspect_swe.*` | 透传官方默认参数 |
 
-自定义 agent 可用 import path 或文件工厂，工厂返回 `Solver`、`Agent` 或其列表：
+每个内置 agent 已有一份 `config/agents/<name>.yaml`，可以直接改参数、挂载
+MCP/skill，也可以删掉不用的 agent 文件。自定义 agent 可以写到
+`config/agents/<name>.yaml`（推荐，支持持久化参数与 MCP/skill），也可以临时用
+import path 或文件工厂：
 
 ```bash
+./qbd run --split agent_nocommercial --agent my-agent
 ./qbd run --split agent_nocommercial \
   --agent mypkg.myagent:create_solver --agent-arg timeout=3600
 ./qbd run --split agent_nocommercial \
   --agent ./my_agent.py@create_solver --agent-arg key=value
 ```
 
-`--agent-arg` 只解析标量（字符串、整数、浮点、布尔、null）。CLI agent 的模型
-默认使用当前任务模型，也可传 `--agent-arg model=<model>`。
+自定义工厂返回 `Solver`、`Agent` 或其列表。`--agent-arg` 只解析标量（字符串、
+整数、浮点、布尔、null），会覆盖 agent 文件里的 `args`。CLI agent 的模型默认
+使用当前任务模型，也可传 `--agent-arg model=<model>`。
 
 ## 官方 Inspect CLI
 
@@ -253,8 +301,8 @@ WITH_HEAVY=0 bash package_release.sh   # 跳过重型 workspaces 的轻量发布
 ```
 
 `qbd check` 校验任务包 `task.json`、题目 id 唯一性、tests/verifier/
-compose/workspace 路径、manifest 与 config 指纹，并确认发布正文和路径中不残留
-上游数据集标识（`LICENSE`、`NOTICE` 与 `THIRD_PARTY_NOTICES/` 中的法定归属
+compose/workspace 路径、`config/agents` / `config/mcp` / `config/skills` 配置、
+manifest 与 config 指纹，并确认发布正文和路径中不残留上游数据集标识（`LICENSE`、`NOTICE` 与 `THIRD_PARTY_NOTICES/` 中的法定归属
 文本除外）。校验不再硬编码 1289/各分类数量；数量以 `tasks/` 与 manifest 实际
 内容为准。
 

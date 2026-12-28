@@ -12,6 +12,7 @@ dependencies = [
     "inspect-swe==0.3.5",
     "anthropic>=2.0.0",
     "openai>=3.4.0",
+    "mcp>=1.0",
     "numpy<2.3",
     "PyYAML>=6",
 ]

@@ -26,7 +26,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from . import dataset, manifest, paths
+from . import dataset, manifest, paths, plugins
 
 
 def _ensure_root_on_path() -> None:
@@ -355,15 +355,418 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_agents(_args: argparse.Namespace) -> int:
-    from .agents import list_agents
+def _rel(path: Path) -> str:
+    try:
+        return path.relative_to(paths.ROOT).as_posix()
+    except ValueError:
+        return str(path)
 
-    for name, description in list_agents():
-        print(f"{name:14} {description}")
-    print(
-        "custom         module.path:factory or path/to/agent.py@factory "
-        "(use --agent-arg KEY=VALUE)"
+
+def _check_item_name(name: str) -> None:
+    if not plugins.NAME_RE.fullmatch(name or ""):
+        raise ValueError(
+            f"invalid name {name!r}; use letters, digits, '.', '_' or '-'"
+        )
+
+
+def _parse_string_pairs(items: list[str] | None, label: str) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for item in items or []:
+        if "=" not in item:
+            raise ValueError(f"{label} must be KEY=VALUE, got {item!r}")
+        key, value = item.split("=", 1)
+        key = key.strip()
+        if not key:
+            raise ValueError(f"empty {label} key in {item!r}")
+        result[key] = value
+    return result
+
+
+def _write_config_file(path: Path, header: str, data: dict[str, Any]) -> None:
+    import yaml
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = header.rstrip() + "\n" + yaml.safe_dump(
+        data, sort_keys=False, allow_unicode=True
     )
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
+def _restore_config_file(path: Path, previous: str | None) -> None:
+    if previous is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_text(previous, encoding="utf-8")
+
+
+def _confirm_removal(message: str, yes: bool) -> bool:
+    if yes:
+        return True
+    if not sys.stdin.isatty():
+        _print_error("refusing to remove without --yes in non-interactive mode")
+        return False
+    answer = input(message + " [y/N] ")
+    if answer.strip().lower() not in ("y", "yes"):
+        print("cancelled")
+        return False
+    return True
+
+
+def _existing_item_path(
+    kind: str, name: str
+) -> Path:
+    finder = {
+        "agent": plugins.agent_config_path,
+        "mcp": plugins.mcp_config_path,
+        "skill": plugins.skill_config_path,
+    }[kind]
+    try:
+        return finder(name)
+    except FileNotFoundError:
+        directory = {
+            "agent": paths.CONFIG_AGENTS,
+            "mcp": paths.CONFIG_MCP,
+            "skill": paths.CONFIG_SKILLS,
+        }[kind]
+        return directory / f"{name}.yaml"
+
+
+def _referenced_by(kind: str, name: str) -> list[str]:
+    key = "mcp" if kind == "mcp" else "skills"
+    users: list[str] = []
+    if not paths.CONFIG_AGENTS.is_dir():
+        return users
+    for agent_name in sorted(plugins.agent_configs()):
+        try:
+            config = plugins.load_agent_config(agent_name)
+        except Exception:  # validation reports malformed agent configs elsewhere
+            continue
+        if name in config.get(key, []):
+            users.append(agent_name)
+    return users
+
+
+def cmd_agents(_args: argparse.Namespace) -> int:
+    from .agents import list_agent_details
+
+    try:
+        rows = list_agent_details()
+    except Exception as exc:  # noqa: BLE001
+        return _print_error(str(exc))
+    print(f"{'NAME':16} {'SOURCE':28} {'MCP':14} {'SKILLS':14} DESCRIPTION")
+    for row in rows:
+        mcp = ",".join(row["mcp"]) if row["mcp"] else (
+            "-" if row["mcp_supported"] else "n/a"
+        )
+        skills = ",".join(row["skills"]) if row["skills"] else (
+            "-" if row["skills_supported"] else "n/a"
+        )
+        print(
+            f"{row['name']:16} {row['source']:28} {mcp:14} {skills:14} "
+            f"{row['description']}"
+        )
+    print(f"config: {_rel(paths.CONFIG_AGENTS)}/<name>.yaml")
+    return 0
+
+
+def cmd_mcp(_args: argparse.Namespace) -> int:
+    try:
+        configs = plugins.mcp_configs()
+    except Exception as exc:  # noqa: BLE001
+        return _print_error(str(exc))
+    if not configs:
+        print(f"no MCP servers configured ({_rel(paths.CONFIG_MCP)})")
+        return 0
+    print(f"{'NAME':18} {'TYPE':5} {'TOOLS':18} DESCRIPTION")
+    for name, config in configs.items():
+        tools = (
+            "all"
+            if config["tools"] == "all"
+            else ",".join(config["tools"])
+        )
+        print(
+            f"{name:18} {config['type']:5} {tools:18} "
+            f"{config.get('description') or '-'}"
+        )
+    return 0
+
+
+def cmd_skills(_args: argparse.Namespace) -> int:
+    try:
+        configs = plugins.skill_configs()
+    except Exception as exc:  # noqa: BLE001
+        return _print_error(str(exc))
+    if not configs:
+        print(f"no skills configured ({_rel(paths.CONFIG_SKILLS)})")
+        return 0
+    print(f"{'NAME':18} {'SOURCE':8} DESCRIPTION")
+    for name, config in configs.items():
+        print(
+            f"{name:18} {config['mode']:8} "
+            f"{config.get('description') or '-'}"
+        )
+    return 0
+
+
+def cmd_add_agent(args: argparse.Namespace) -> int:
+    from .agents import AGENT_CAPABILITIES, AGENTS, parse_agent_args
+
+    try:
+        _check_item_name(args.name)
+        data: dict[str, Any] = {}
+        if args.builtin:
+            if args.builtin not in AGENTS:
+                raise ValueError(
+                    f"unknown builtin agent {args.builtin!r}; "
+                    f"choose one of {', '.join(sorted(AGENTS))}"
+                )
+            data["type"] = "builtin"
+            data["builtin"] = args.builtin
+        else:
+            factory = args.factory or ""
+            if ":" not in factory and "@" not in factory:
+                raise ValueError(
+                    "factory must be module.path:function or file.py@function"
+                )
+            data["type"] = "custom"
+            data["factory"] = factory
+        if args.description:
+            data["description"] = args.description
+        parsed_args = parse_agent_args(args.agent_arg)
+        if parsed_args:
+            data["args"] = parsed_args
+        mcp = list(dict.fromkeys(args.mcp or []))
+        skills = list(dict.fromkeys(args.skill or []))
+        for ref in mcp:
+            plugins.load_mcp_config(ref)
+        for ref in skills:
+            plugins.load_skill_config(ref)
+        if mcp:
+            data["mcp"] = mcp
+        if skills:
+            data["skills"] = skills
+        if args.builtin:
+            capabilities = AGENT_CAPABILITIES.get(
+                args.builtin, {"mcp": False, "skills": False}
+            )
+            if mcp and not capabilities.get("mcp"):
+                raise ValueError(
+                    f"builtin agent {args.builtin!r} does not support MCP servers"
+                )
+            if skills and not capabilities.get("skills"):
+                raise ValueError(
+                    f"builtin agent {args.builtin!r} does not support skills"
+                )
+        target = _existing_item_path("agent", args.name)
+        if target.exists() and not args.force:
+            raise ValueError(
+                f"agent {args.name!r} already exists at {_rel(target)} "
+                "(use --force to replace)"
+            )
+        previous = target.read_text(encoding="utf-8") if target.exists() else None
+        try:
+            _write_config_file(
+                target,
+                f"# {args.name}: per-agent configuration. "
+                "See config/README.md for fields.",
+                data,
+            )
+            plugins.load_agent_config(args.name)
+            if args.default:
+                _update_config_scalar("agent", args.name)
+        except Exception:
+            _restore_config_file(target, previous)
+            raise
+    except Exception as exc:  # noqa: BLE001
+        return _print_error(f"add-agent failed: {exc}")
+    print(f"added agent {args.name} ({_rel(target)})")
+    return 0
+
+
+def cmd_remove_agent(args: argparse.Namespace) -> int:
+    try:
+        path = plugins.agent_config_path(args.name)
+    except (FileNotFoundError, plugins.PluginConfigError) as exc:
+        return _print_error(str(exc))
+    try:
+        default_agent = dataset.load_app_config().get("agent")
+    except Exception:  # noqa: BLE001
+        default_agent = None
+    if default_agent == args.name and not args.force:
+        return _print_error(
+            f"agent {args.name!r} is the default agent; switch with "
+            "`qbd config set-agent <other>` or pass --force"
+        )
+    if not _confirm_removal(f"Remove agent {args.name} ({_rel(path)})?", args.yes):
+        return 0
+    path.unlink()
+    if default_agent == args.name:
+        print(
+            f"warning: default agent is still {args.name!r}; "
+            "run `qbd config set-agent <other>`",
+            file=sys.stderr,
+        )
+    print(f"removed agent {args.name} ({_rel(path)})")
+    return 0
+
+
+def cmd_add_mcp(args: argparse.Namespace) -> int:
+    try:
+        _check_item_name(args.name)
+        data: dict[str, Any] = {"type": args.type}
+        if args.description:
+            data["description"] = args.description
+        if args.type == "stdio":
+            if not args.command:
+                raise ValueError("stdio server requires --command")
+            data["command"] = args.command
+            if args.cmd_arg:
+                data["args"] = list(args.cmd_arg)
+            if args.cwd:
+                data["cwd"] = args.cwd
+            env = _parse_string_pairs(args.env, "env")
+            if env:
+                data["env"] = env
+            if args.url or args.header:
+                raise ValueError("stdio server cannot use --url or --header")
+        else:
+            if not args.url:
+                raise ValueError(f"{args.type} server requires --url")
+            data["url"] = args.url
+            headers = _parse_string_pairs(args.header, "header")
+            if headers:
+                data["headers"] = headers
+            if args.command or args.cmd_arg or args.cwd or args.env:
+                raise ValueError(
+                    f"{args.type} server cannot use --command/--arg/--cwd/--env"
+                )
+        tools = list(dict.fromkeys(args.tool or []))
+        data["tools"] = tools if tools else "all"
+        target = _existing_item_path("mcp", args.name)
+        if target.exists() and not args.force:
+            raise ValueError(
+                f"MCP server {args.name!r} already exists at {_rel(target)} "
+                "(use --force to replace)"
+            )
+        previous = target.read_text(encoding="utf-8") if target.exists() else None
+        try:
+            _write_config_file(
+                target,
+                f"# {args.name}: per-MCP-server configuration.",
+                data,
+            )
+            plugins.load_mcp_config(args.name)
+        except Exception:
+            _restore_config_file(target, previous)
+            raise
+    except Exception as exc:  # noqa: BLE001
+        return _print_error(f"add-mcp failed: {exc}")
+    print(f"added MCP server {args.name} ({_rel(target)})")
+    return 0
+
+
+def cmd_remove_mcp(args: argparse.Namespace) -> int:
+    try:
+        path = plugins.mcp_config_path(args.name)
+    except (FileNotFoundError, plugins.PluginConfigError) as exc:
+        return _print_error(str(exc))
+    users = _referenced_by("mcp", args.name)
+    if users and not args.force:
+        return _print_error(
+            f"MCP server {args.name!r} is used by agent(s): "
+            f"{', '.join(users)}; update them or pass --force"
+        )
+    if not _confirm_removal(f"Remove MCP server {args.name} ({_rel(path)})?", args.yes):
+        return 0
+    path.unlink()
+    if users:
+        print(
+            f"warning: still referenced by agent(s): {', '.join(users)}",
+            file=sys.stderr,
+        )
+    print(f"removed MCP server {args.name} ({_rel(path)})")
+    return 0
+
+
+def cmd_add_skill(args: argparse.Namespace) -> int:
+    try:
+        _check_item_name(args.name)
+        data: dict[str, Any] = {}
+        if args.path:
+            data["path"] = args.path
+            if args.description:
+                data["description"] = args.description
+            for flag in (
+                args.instructions,
+                args.license,
+                args.compatibility,
+                args.allowed_tools,
+            ):
+                if flag:
+                    raise ValueError(
+                        "path-based skill cannot use inline-only fields"
+                    )
+        else:
+            if not args.description or not args.instructions:
+                raise ValueError(
+                    "inline skill requires --description and --instructions "
+                    "(or use --path DIR)"
+                )
+            data["description"] = args.description
+            data["instructions"] = args.instructions
+            for key in ("license", "compatibility"):
+                value = getattr(args, key)
+                if value:
+                    data[key] = value
+            if args.allowed_tools:
+                data["allowed_tools"] = args.allowed_tools
+            if args.path:
+                raise ValueError("use either --path or inline fields")
+        target = _existing_item_path("skill", args.name)
+        if target.exists() and not args.force:
+            raise ValueError(
+                f"skill {args.name!r} already exists at {_rel(target)} "
+                "(use --force to replace)"
+            )
+        previous = target.read_text(encoding="utf-8") if target.exists() else None
+        try:
+            _write_config_file(
+                target,
+                f"# {args.name}: per-skill configuration.",
+                data,
+            )
+            plugins.load_skill_config(args.name)
+        except Exception:
+            _restore_config_file(target, previous)
+            raise
+    except Exception as exc:  # noqa: BLE001
+        return _print_error(f"add-skill failed: {exc}")
+    print(f"added skill {args.name} ({_rel(target)})")
+    return 0
+
+
+def cmd_remove_skill(args: argparse.Namespace) -> int:
+    try:
+        path = plugins.skill_config_path(args.name)
+    except (FileNotFoundError, plugins.PluginConfigError) as exc:
+        return _print_error(str(exc))
+    users = _referenced_by("skill", args.name)
+    if users and not args.force:
+        return _print_error(
+            f"skill {args.name!r} is used by agent(s): "
+            f"{', '.join(users)}; update them or pass --force"
+        )
+    if not _confirm_removal(f"Remove skill {args.name} ({_rel(path)})?", args.yes):
+        return 0
+    path.unlink()
+    if users:
+        print(
+            f"warning: still referenced by agent(s): {', '.join(users)}",
+            file=sys.stderr,
+        )
+    print(f"removed skill {args.name} ({_rel(path)})")
     return 0
 
 
@@ -417,6 +820,13 @@ def cmd_config(args: argparse.Namespace) -> int:
     if action == "set-agent":
         if not args.value:
             return _print_error("config set-agent requires an agent name")
+        from .agents import agent_available
+
+        if not agent_available(args.value):
+            return _print_error(
+                f"unknown agent {args.value!r}; run `qbd agents` to list "
+                "configured agents"
+            )
         try:
             _update_config_scalar("agent", args.value)
         except Exception as exc:  # noqa: BLE001
@@ -530,8 +940,75 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--allow-missing-heavy", action="store_true")
     p.set_defaults(func=cmd_check)
 
-    p = sub.add_parser("agents", help="list built-in agents")
+    p = sub.add_parser("agents", help="list configured agents (config/agents/)")
     p.set_defaults(func=cmd_agents)
+
+    p = sub.add_parser(
+        "add-agent", help="create a per-agent config file under config/agents/"
+    )
+    p.add_argument("name")
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--builtin", help="builtin agent implementation name")
+    source.add_argument(
+        "--factory",
+        help="custom agent factory: module.path:function or file.py@function",
+    )
+    p.add_argument("--description", default=None)
+    p.add_argument("--arg", dest="agent_arg", action="append", default=[])
+    p.add_argument("--mcp", action="append", default=[], help="MCP server config name")
+    p.add_argument("--skill", action="append", default=[], help="skill config name")
+    p.add_argument("--default", action="store_true", help="also set as default agent")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_add_agent)
+
+    p = sub.add_parser("remove-agent", aliases=["rm-agent"], help="remove an agent config file")
+    p.add_argument("name")
+    p.add_argument("--yes", "-y", action="store_true")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_remove_agent)
+
+    p = sub.add_parser("mcp", help="list configured MCP servers (config/mcp/)")
+    p.set_defaults(func=cmd_mcp)
+
+    p = sub.add_parser("add-mcp", help="create a per-server config file under config/mcp/")
+    p.add_argument("name")
+    p.add_argument("--type", required=True, choices=["stdio", "http", "sse"])
+    p.add_argument("--description", default=None)
+    p.add_argument("--command", default=None)
+    p.add_argument("--arg", dest="cmd_arg", action="append", default=[])
+    p.add_argument("--cwd", default=None)
+    p.add_argument("--env", action="append", default=[], help="KEY=VALUE")
+    p.add_argument("--url", default=None)
+    p.add_argument("--header", action="append", default=[], help="KEY=VALUE")
+    p.add_argument("--tool", action="append", default=[], help="allowed tool name/glob")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_add_mcp)
+
+    p = sub.add_parser("remove-mcp", aliases=["rm-mcp"], help="remove an MCP server config file")
+    p.add_argument("name")
+    p.add_argument("--yes", "-y", action="store_true")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_remove_mcp)
+
+    p = sub.add_parser("skills", help="list configured skills (config/skills/)")
+    p.set_defaults(func=cmd_skills)
+
+    p = sub.add_parser("add-skill", help="create a per-skill config file under config/skills/")
+    p.add_argument("name")
+    p.add_argument("--path", default=None, help="directory containing SKILL.md")
+    p.add_argument("--description", default=None)
+    p.add_argument("--instructions", default=None)
+    p.add_argument("--license", default=None)
+    p.add_argument("--compatibility", default=None)
+    p.add_argument("--allowed-tools", dest="allowed_tools", default=None)
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_add_skill)
+
+    p = sub.add_parser("remove-skill", aliases=["rm-skill"], help="remove a skill config file")
+    p.add_argument("name")
+    p.add_argument("--yes", "-y", action="store_true")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=cmd_remove_skill)
 
     p = sub.add_parser("profiles", help="list configured model/API profiles")
     p.add_argument("--config", default=None, help="gateway YAML override")

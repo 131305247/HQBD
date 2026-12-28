@@ -1,0 +1,16 @@
+# Example custom agent. Copy to config/agents/<name>.yaml (without the
+# leading underscore) to activate it.
+#
+# type: builtin uses one of the implementations in hqbd_inspect/agents.py.
+# type: custom loads your own factory: module.path:factory or file.py@factory
+# (relative file paths are resolved from the HQBD repository root).
+type: custom
+factory: ./my_agent.py@create_solver
+description: My custom agent
+args:
+  timeout: 3600
+# Names of files under config/mcp/ and config/skills/ to expose to this agent.
+mcp:
+  - example-server
+skills:
+  - example-skill

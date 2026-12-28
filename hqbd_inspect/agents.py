@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import inspect as pyinspect
 import re
 import sys
 from pathlib import Path
@@ -36,6 +37,7 @@ from inspect_ai.model import GenerateInput, ModelOutput
 from inspect_ai.solver import Solver
 from inspect_ai.tool import bash, text_editor
 
+from . import paths, plugins
 from .solvers import agent_prompt, save_trajectory
 
 AgentFactory = Callable[..., Any]
@@ -267,8 +269,23 @@ AGENT_DESCRIPTIONS: dict[str, str] = {
     "antigravity": "official inspect-swe antigravity() CLI agent",
 }
 
+#: Which built-in agents accept MCP servers / Inspect skills.
+AGENT_CAPABILITIES: dict[str, dict[str, bool]] = {
+    "hqbd": {"mcp": True, "skills": True},
+    "claude-code": {"mcp": True, "skills": True},
+    "codex": {"mcp": True, "skills": True},
+    "gemini-cli": {"mcp": True, "skills": True},
+    "deepseek-harness": {"mcp": True, "skills": True},
+    "kimi-code": {"mcp": True, "skills": True},
+    "opencode": {"mcp": True, "skills": True},
+    "mini-swe-agent": {"mcp": False, "skills": False},
+    "pi": {"mcp": False, "skills": True},
+    "antigravity": {"mcp": True, "skills": False},
+}
+
 
 def _hqbd_agent(**kwargs: Any) -> list[Solver]:
+    extra_tools = list(kwargs.pop("extra_tools", []) or [])
     options: dict[str, Any] = {
         "prompt": None,
         "tools": [bash(timeout=600), text_editor()],
@@ -277,6 +294,8 @@ def _hqbd_agent(**kwargs: Any) -> list[Solver]:
         "truncation": "disabled",
     }
     options.update(kwargs)
+    if extra_tools:
+        options["tools"] = [*options["tools"], *extra_tools]
     return [
         agent_prompt("react"),
         as_solver(react(**options)),
@@ -414,7 +433,12 @@ def _load_target(spec: str) -> AgentFactory:
     """Load ``module:attr`` or ``file.py@attr``."""
     if "@" in spec:
         file_part, _, attr = spec.rpartition("@")
-        path = Path(file_part).expanduser().resolve()
+        raw_path = Path(file_part).expanduser()
+        path = raw_path.resolve()
+        if not path.is_file() and not raw_path.is_absolute():
+            candidate = (paths.ROOT / raw_path).resolve()
+            if candidate.is_file():
+                path = candidate
         if not path.is_file():
             raise FileNotFoundError(f"agent file not found: {path}")
         module_name = f"_hqbd_custom_agent_{abs(hash(str(path)))}"
@@ -462,17 +486,211 @@ def _normalize_solvers(result: Any) -> list[Solver]:
     )
 
 
+def _accepts_kwarg(target: Callable[..., Any], name: str) -> bool:
+    try:
+        signature = pyinspect.signature(target)
+    except (TypeError, ValueError):
+        return False
+    if name in signature.parameters:
+        return True
+    return any(
+        parameter.kind == pyinspect.Parameter.VAR_KEYWORD
+        for parameter in signature.parameters.values()
+    )
+
+
+def _create_configured_agent(
+    config: dict[str, Any], cli_args: dict[str, Any]
+) -> list[Solver]:
+    args = dict(config.get("args") or {})
+    args.update(cli_args)
+    mcp_configs = [plugins.load_mcp_config(name) for name in config["mcp"]]
+    skill_configs = [plugins.load_skill_config(name) for name in config["skills"]]
+
+    if config["type"] == "builtin":
+        builtin = config["builtin"]
+        if builtin not in AGENTS:
+            raise ValueError(
+                f"unknown builtin agent {builtin!r}; choose one of {sorted(AGENTS)}"
+            )
+        capabilities = AGENT_CAPABILITIES.get(
+            builtin, {"mcp": False, "skills": False}
+        )
+        if mcp_configs and not capabilities.get("mcp"):
+            raise ValueError(
+                f"agent {config['name']!r} (builtin {builtin!r}) does not support MCP servers"
+            )
+        if skill_configs and not capabilities.get("skills"):
+            raise ValueError(
+                f"agent {config['name']!r} (builtin {builtin!r}) does not support skills"
+            )
+        if builtin == "hqbd":
+            extra_tools: list[Any] = list(args.pop("extra_tools", []) or [])
+            if mcp_configs:
+                extra_tools.extend(
+                    plugins.mcp_tool_source(item) for item in mcp_configs
+                )
+            if skill_configs:
+                extra_tools.append(plugins.skill_tool(skill_configs))
+            if extra_tools:
+                args["extra_tools"] = extra_tools
+        else:
+            if mcp_configs:
+                args["mcp_servers"] = [
+                    plugins.mcp_server_config(item) for item in mcp_configs
+                ]
+            if skill_configs:
+                args["skills"] = [
+                    plugins.skill_spec(item) for item in skill_configs
+                ]
+        result = AGENTS[builtin](**args)
+        return _normalize_solvers(result)
+
+    target = _load_target(config["factory"])
+    if mcp_configs:
+        if not _accepts_kwarg(target, "mcp_servers"):
+            raise ValueError(
+                f"custom agent factory {config['factory']!r} does not accept "
+                "mcp_servers=; add that parameter or remove mcp: from the config"
+            )
+        args["mcp_servers"] = [
+            plugins.mcp_server_config(item) for item in mcp_configs
+        ]
+    if skill_configs:
+        if not _accepts_kwarg(target, "skills"):
+            raise ValueError(
+                f"custom agent factory {config['factory']!r} does not accept "
+                "skills=; add that parameter or remove skills: from the config"
+            )
+        args["skills"] = [plugins.skill_spec(item) for item in skill_configs]
+    return _normalize_solvers(target(**args))
+
+
 def create_agent_solvers(
     agent: str = "hqbd", agent_args: dict[str, Any] | None = None
 ) -> list[Solver]:
-    """Build the solver list for a named or custom agent."""
+    """Build the solver list for a configured or ad-hoc custom agent."""
     args = dict(agent_args or {})
+    if paths.CONFIG_AGENTS.is_dir():
+        if plugins.agent_config_exists(agent):
+            config = plugins.load_agent_config(agent)
+            return _create_configured_agent(config, args)
+        if ":" in agent or "@" in agent:
+            return _normalize_solvers(_load_target(agent)(**args))
+        configured = sorted(plugins.agent_configs())
+        raise ValueError(
+            f"unknown agent {agent!r}; configured agents: {', '.join(configured)}"
+        )
     if agent in AGENTS:
-        result = AGENTS[agent](**args)
-    else:
-        result = _load_target(agent)(**args)
-    return _normalize_solvers(result)
+        return _normalize_solvers(AGENTS[agent](**args))
+    return _normalize_solvers(_load_target(agent)(**args))
 
 
 def list_agents() -> list[tuple[str, str]]:
+    if paths.CONFIG_AGENTS.is_dir():
+        result: list[tuple[str, str]] = []
+        for name, config in plugins.agent_configs().items():
+            description = config["description"]
+            if not description and config["type"] == "builtin":
+                description = AGENT_DESCRIPTIONS.get(config["builtin"], "")
+            result.append((name, description or ""))
+        return result
     return [(name, AGENT_DESCRIPTIONS[name]) for name in AGENTS]
+
+
+def list_agent_details() -> list[dict[str, Any]]:
+    """Summarize configured agents for ``qbd agents``."""
+    rows: list[dict[str, Any]] = []
+    if paths.CONFIG_AGENTS.is_dir():
+        for name, config in plugins.agent_configs().items():
+            if config["type"] == "builtin":
+                source = f"builtin:{config['builtin']}"
+                capabilities = AGENT_CAPABILITIES.get(
+                    config["builtin"], {"mcp": False, "skills": False}
+                )
+            else:
+                source = f"custom:{config['factory']}"
+                capabilities = {"mcp": True, "skills": True}
+            description = config["description"]
+            if not description and config["type"] == "builtin":
+                description = AGENT_DESCRIPTIONS.get(config["builtin"], "")
+            rows.append(
+                {
+                    "name": name,
+                    "source": source,
+                    "description": description,
+                    "mcp": config["mcp"],
+                    "skills": config["skills"],
+                    "mcp_supported": bool(capabilities.get("mcp")),
+                    "skills_supported": bool(capabilities.get("skills")),
+                    "path": config["path"],
+                }
+            )
+        return rows
+    for name, description in AGENT_DESCRIPTIONS.items():
+        capabilities = AGENT_CAPABILITIES.get(name, {"mcp": False, "skills": False})
+        rows.append(
+            {
+                "name": name,
+                "source": f"builtin:{name}",
+                "description": description,
+                "mcp": [],
+                "skills": [],
+                "mcp_supported": bool(capabilities.get("mcp")),
+                "skills_supported": bool(capabilities.get("skills")),
+                "path": None,
+            }
+        )
+    return rows
+
+
+def agent_available(name: str) -> bool:
+    if paths.CONFIG_AGENTS.is_dir():
+        return plugins.agent_config_exists(name)
+    return name in AGENTS
+
+
+def validate_agent_configs() -> list[str]:
+    """Validate per-item agent / MCP / skill config files."""
+    errors = plugins.validate_plugin_configs()
+    if not paths.CONFIG_AGENTS.is_dir():
+        return errors
+    for path in sorted(paths.CONFIG_AGENTS.iterdir()):
+        if (
+            not path.is_file()
+            or path.name.startswith(("_", "."))
+            or path.suffix.lower() not in (".yaml", ".yml")
+        ):
+            continue
+        name = path.stem
+        try:
+            config = plugins.load_agent_config(name)
+        except Exception:  # already reported by plugins.validate_plugin_configs
+            continue
+        if config["type"] == "builtin":
+            builtin = config["builtin"]
+            if builtin not in AGENTS:
+                errors.append(
+                    f"{path}: unknown builtin agent {builtin!r}; "
+                    f"choose one of {sorted(AGENTS)}"
+                )
+                continue
+            capabilities = AGENT_CAPABILITIES.get(
+                builtin, {"mcp": False, "skills": False}
+            )
+            if config["mcp"] and not capabilities.get("mcp"):
+                errors.append(
+                    f"{path}: builtin agent {builtin!r} does not support MCP servers"
+                )
+            if config["skills"] and not capabilities.get("skills"):
+                errors.append(
+                    f"{path}: builtin agent {builtin!r} does not support skills"
+                )
+        else:
+            factory = config["factory"]
+            if ":" not in factory and "@" not in factory:
+                errors.append(
+                    f"{path}: factory must be module:attr or file.py@attr "
+                    f"(got {factory!r})"
+                )
+    return errors

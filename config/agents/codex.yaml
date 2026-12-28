@@ -1,0 +1,8 @@
+# codex: one file per agent (file stem is the agent name).
+# See config/README.md for all fields.
+type: builtin
+builtin: codex
+description: Official inspect-swe codex_cli() CLI agent
+args: {}
+mcp: []
+skills: []
